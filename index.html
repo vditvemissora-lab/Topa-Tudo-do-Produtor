@@ -18,13 +18,11 @@
         <span class="pulse-dot"></span>
         <span>COTAÇÕES DO DIA</span>
       </div>
-      <div class="market-scroller" id="quotesTickerList">
-        <span class="market-item">Carregando indicadores...</span>
-      </div>
+      <div class="market-scroller" id="quotesTickerList"></div>
     </div>
   </div>
 
-  <!-- ================= CABEÇALHO GLASSMORPHISM ================= -->
+  <!-- ================= CABEÇALHO ================= -->
   <header class="navbar">
     <div class="container navbar-inner">
       <button type="button" class="brand-lockup" id="btnHomeBrand" aria-label="Voltar ao início">
@@ -53,7 +51,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           <span>Novo Anúncio</span>
         </button>
-        <button type="button" class="btn btn-ghost-light" id="btnNavMyAccount">Minhas Fazendas</button>
+        <button type="button" class="btn btn-ghost-light" id="btnNavMyAccount">Meus Locais &amp; Anúncios</button>
         <button type="button" class="btn btn-admin-pill" id="btnNavAdmin" style="display:none;">Painel Admin</button>
         <button type="button" class="btn btn-icon-light" id="btnSignOut" title="Sair da conta" aria-label="Sair">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -65,7 +63,6 @@
   <!-- ================= VISÃO 1: VITRINE PRINCIPAL ================= -->
   <main id="viewFeed" class="container page-shell">
 
-    <!-- HERO EDITORIAL -->
     <section class="hero-banner">
       <div class="hero-content">
         <span class="hero-eyebrow">BALCÃO DIGITAL DO CAMPO</span>
@@ -81,7 +78,7 @@
       </div>
     </section>
 
-    <!-- NAVEGAÇÃO POR CATEGORIA (PILLS) -->
+    <!-- NAVEGAÇÃO POR CATEGORIA -->
     <nav class="category-rail" id="quickCatsBar" aria-label="Categorias">
       <button type="button" class="cat-chip active" data-qcat="">Tudo</button>
       <button type="button" class="cat-chip" data-qcat="Animais & Criação">Gado &amp; Criação</button>
@@ -93,14 +90,14 @@
       <button type="button" class="cat-chip" data-qcat="Terrenos, Sítios & Imóveis">Terras &amp; Sítios</button>
     </nav>
 
-    <!-- PAINEL DE BUSCA E FILTROS HIERÁRQUICOS -->
+    <!-- PAINEL DE BUSCA E FILTROS POR DISTRITO -->
     <section class="search-dock" aria-label="Filtros de busca">
       <div class="search-dock-grid">
         <div class="field-box field-search">
           <label for="filterSearch">O que você procura?</label>
           <div class="input-with-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="filterSearch" placeholder="Bezerro, queijo, roçadeira, frete, cercador..." />
+            <input type="text" id="filterSearch" placeholder="Bezerro, queijo, roçadeira, frete, nome da família..." />
           </div>
         </div>
 
@@ -123,13 +120,6 @@
           <label for="filterDistrict">Distrito / Região</label>
           <select id="filterDistrict">
             <option value="">Todos os distritos</option>
-          </select>
-        </div>
-
-        <div class="field-box">
-          <label for="filterProperty">Fazenda / Comunidade</label>
-          <select id="filterProperty">
-            <option value="">Todas as propriedades</option>
           </select>
         </div>
       </div>
@@ -167,46 +157,36 @@
     </section>
   </main>
 
-  <!-- ================= VISÃO 2: MINHAS FAZENDAS & ANÚNCIOS ================= -->
+  <!-- ================= VISÃO 2: MEUS LOCAIS & ANÚNCIOS (SIMPLIFICADO) ================= -->
   <section id="viewAccount" class="container page-shell" style="display:none;">
     <div class="subpage-header">
       <div>
         <span class="eyebrow-tag">PERFIL DO PRODUTOR</span>
-        <h2>Minhas Propriedades &amp; Anúncios</h2>
-        <p class="subpage-desc">Cadastre suas fazendas, sítios ou pontos de referência uma única vez para anunciar em segundos.</p>
+        <h2>Meus Locais &amp; Anúncios</h2>
+        <p class="subpage-desc">Escolha o distrito da região e informe a referência de parente ou fazenda para anunciar rápido.</p>
       </div>
       <button type="button" class="btn btn-outline" id="btnBackFromAccount">← Voltar à Vitrine</button>
     </div>
 
     <div class="two-col-workspace">
       <div class="surface-card">
-        <h3 class="surface-title">Cadastrar Propriedade / Local</h3>
-        <p class="surface-hint">Identifique o distrito, o nome da fazenda ou comunidade e uma referência familiar conhecida na região.</p>
+        <h3 class="surface-title">Cadastrar Local na Região</h3>
+        <p class="surface-hint">Só escolher o distrito já cadastrado e dizer de quem é parente ou o nome do lugar.</p>
 
         <div class="field-box">
-          <label for="propDistrict">Distrito *</label>
+          <label for="propDistrict">Distrito / Região *</label>
           <select id="propDistrict"></select>
         </div>
 
         <div class="field-box">
-          <label for="propName">Fazenda / Comunidade / Bairro *</label>
-          <input type="text" id="propName" placeholder="Ex: Fazenda da Baixa / Vargem" />
+          <label for="propFamilyRef">Referência de Parente / Fazenda *</label>
+          <input type="text" id="propFamilyRef" placeholder="Ex: Filho de Henrique • Fazenda da Vargem" />
         </div>
 
-        <div class="field-box">
-          <label for="propFamilyRef">Referência Familiar / Ponto Conhecido *</label>
-          <input type="text" id="propFamilyRef" placeholder="Ex: Família do Sr. José / Perto da igreja" />
-        </div>
-
-        <div class="field-box">
-          <label for="propMapsLink">Link do Google Maps (opcional)</label>
-          <input type="url" id="propMapsLink" placeholder="https://maps.google.com/..." />
-        </div>
-
-        <button type="button" class="btn btn-primary btn-block" id="btnSaveProperty">Salvar Propriedade no Perfil</button>
+        <button type="button" class="btn btn-primary btn-block" id="btnSaveProperty">Salvar Local no Perfil</button>
 
         <div class="saved-block">
-          <h4>Propriedades Cadastradas</h4>
+          <h4>Locais Salvos</h4>
           <div id="myPropertiesList"></div>
         </div>
       </div>
@@ -267,7 +247,7 @@
     </div>
 
     <div class="surface-card">
-      <h3 class="surface-title">Identidade &amp; Território</h3>
+      <h3 class="surface-title">Identidade &amp; Distritos da Região</h3>
       <div class="grid-2">
         <div class="field-box">
           <label for="admPortalName">Nome do Portal</label>
@@ -331,9 +311,9 @@
       </div>
 
       <div class="field-box">
-        <label for="adPropertySelect">Onde está este item ou serviço? *</label>
+        <label for="adPropertySelect">Distrito e Referência *</label>
         <select id="adPropertySelect"></select>
-        <button type="button" class="text-action" style="margin-top:4px;" id="btnQuickAddPropFromModal">+ Cadastrar nova fazenda ou local</button>
+        <button type="button" class="text-action" style="margin-top:4px;" id="btnQuickAddPropFromModal">+ Cadastrar outro distrito ou referência</button>
       </div>
 
       <div class="grid-2">
@@ -373,7 +353,7 @@
       </div>
 
       <div class="field-box">
-        <label for="adDescription">Descrição completa (raça, peso, quantidade, entrega, horário...)</label>
+        <label for="adDescription">Descrição (raça, peso, quantidade, entrega, horário...)</label>
         <textarea id="adDescription" rows="3" placeholder="Informe detalhes claros para agilizar a negociação no WhatsApp..."></textarea>
       </div>
 
