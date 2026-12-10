@@ -3,185 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Topa-Tudo do Produtor — Compra, Venda, Fretes e Serviços do Campo</title>
+  <title>Topa-Tudo do Produtor — Negócios, Cotações e Serviços do Campo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <!-- ================= FAIXA DE COTAÇÕES DA REGIÃO ================= -->
-  <div class="quotes-ticker-bar">
-    <div class="quotes-ticker-inner">
-      <span class="quotes-label">📊 Cotações da Região:</span>
-      <div class="quotes-items" id="quotesTickerList">
-        <span>Carregando cotações...</span>
+  <div class="market-ribbon" role="region" aria-label="Cotações da região">
+    <div class="container market-ribbon-inner">
+      <div class="market-live-tag">
+        <span class="pulse-dot"></span>
+        <span>COTAÇÕES DO DIA</span>
+      </div>
+      <div class="market-scroller" id="quotesTickerList">
+        <span class="market-item">Carregando indicadores...</span>
       </div>
     </div>
   </div>
 
-  <!-- ================= CABEÇALHO SUPERIOR ================= -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-area" id="btnHomeBrand" style="cursor:pointer;">
-        <span class="brand-name" id="portalBrandName">Topa-Tudo do Produtor</span>
-        <span class="brand-region-pill" id="portalRegionPill">Mariana & Distritos</span>
+  <!-- ================= CABEÇALHO GLASSMORPHISM ================= -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <button type="button" class="brand-lockup" id="btnHomeBrand" aria-label="Voltar ao início">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span class="brand-text-group">
+          <span class="brand-title" id="portalBrandName">Topa-Tudo do Produtor</span>
+          <span class="brand-region" id="portalRegionPill">Mariana &amp; Distritos</span>
+        </span>
+      </button>
+
+      <div class="nav-actions" id="guestHeaderActions">
+        <button type="button" class="btn btn-ghost-light" id="btnOpenAuthLogin">Entrar</button>
+        <button type="button" class="btn btn-amber" id="btnOpenPostGuest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Anunciar Grátis</span>
+        </button>
       </div>
 
-      <div class="topbar-actions" id="guestHeaderActions">
-        <button type="button" class="btn-header-sec" id="btnOpenAuthLogin">Entrar</button>
-        <button type="button" class="btn-header-cta" id="btnOpenPostGuest">+ Anunciar Grátis</button>
-      </div>
-
-      <div class="topbar-actions" id="userHeaderActions" style="display:none;">
-        <button type="button" class="btn-header-cta" id="btnOpenPostUser">+ Novo Anúncio</button>
-        <button type="button" class="btn-header-sec" id="btnNavMyAccount">Minhas Fazendas & Anúncios</button>
-        <button type="button" class="btn-header-admin" id="btnNavAdmin" style="display:none;">Admin Portal</button>
-        <button type="button" class="btn-header-out" id="btnSignOut">Sair</button>
+      <div class="nav-actions" id="userHeaderActions" style="display:none;">
+        <button type="button" class="btn btn-amber" id="btnOpenPostUser">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Novo Anúncio</span>
+        </button>
+        <button type="button" class="btn btn-ghost-light" id="btnNavMyAccount">Minhas Fazendas</button>
+        <button type="button" class="btn btn-admin-pill" id="btnNavAdmin" style="display:none;">Painel Admin</button>
+        <button type="button" class="btn btn-icon-light" id="btnSignOut" title="Sair da conta" aria-label="Sair">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ================= VISÃO 1: VITRINE PÚBLICA ================= -->
-  <main id="viewFeed" class="main-container">
-    <section class="hero-strip">
-      <div>
-        <h1 class="hero-strip-title" id="portalHeroTitle">Negócios Direto do Campo & Comércio Regional</h1>
-        <p class="hero-strip-sub" id="portalHeroSubtitle">Gado, queijo artesanal, silagem, ferramentas, fretes rurais, mão de obra e terras direto com quem é da região.</p>
+  <!-- ================= VISÃO 1: VITRINE PRINCIPAL ================= -->
+  <main id="viewFeed" class="container page-shell">
+
+    <!-- HERO EDITORIAL -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-eyebrow">BALCÃO DIGITAL DO CAMPO</span>
+        <h1 class="hero-heading" id="portalHeroTitle">Negócios Direto do Campo &amp; Comércio Regional</h1>
+        <p class="hero-lead" id="portalHeroSubtitle">Gado, queijo artesanal, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.</p>
       </div>
-      <div class="hero-strip-cta">
-        <button type="button" class="btn-primary" id="btnHeroPost">+ Publicar Anúncio na Região</button>
+      <div class="hero-action-col">
+        <button type="button" class="btn btn-amber btn-lg" id="btnHeroPost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Publicar Anúncio</span>
+        </button>
+        <span class="hero-micro-note">Gratuito • Contato direto no WhatsApp</span>
       </div>
     </section>
 
-    <!-- ATALHOS RÁPIDOS DE CATEGORIA -->
-    <div class="quick-cats-bar" id="quickCatsBar">
-      <button type="button" class="qcat-pill active" data-qcat="">Tudo</button>
-      <button type="button" class="qcat-pill" data-qcat="Animais & Criação">🐄 Gado & Criação</button>
-      <button type="button" class="qcat-pill" data-qcat="Produtos da Roça & Queijos">🧀 Queijos & Roça</button>
-      <button type="button" class="qcat-pill" data-qcat="Silagem, Milho & Insumos">🌽 Silagem & Insumos</button>
-      <button type="button" class="qcat-pill" data-qcat="Máquinas & Ferramentas">🚜 Máquinas & Ferramentas</button>
-      <button type="button" class="qcat-pill" data-qcat="Serviços Rurais & Frete">🚛 Serviços & Frete</button>
-      <button type="button" class="qcat-pill" data-qcat="Veículos & Motos">🏍️ Veículos & Motos</button>
-      <button type="button" class="qcat-pill" data-qcat="Terrenos, Sítios & Imóveis">🏡 Terras & Sítios</button>
-    </div>
+    <!-- NAVEGAÇÃO POR CATEGORIA (PILLS) -->
+    <nav class="category-rail" id="quickCatsBar" aria-label="Categorias">
+      <button type="button" class="cat-chip active" data-qcat="">Tudo</button>
+      <button type="button" class="cat-chip" data-qcat="Animais & Criação">Gado &amp; Criação</button>
+      <button type="button" class="cat-chip" data-qcat="Produtos da Roça & Queijos">Queijos &amp; Roça</button>
+      <button type="button" class="cat-chip" data-qcat="Silagem, Milho & Insumos">Silagem &amp; Insumos</button>
+      <button type="button" class="cat-chip" data-qcat="Máquinas & Ferramentas">Máquinas &amp; Ferramentas</button>
+      <button type="button" class="cat-chip" data-qcat="Serviços Rurais & Frete">Serviços &amp; Frete</button>
+      <button type="button" class="cat-chip" data-qcat="Veículos & Motos">Veículos &amp; Motos</button>
+      <button type="button" class="cat-chip" data-qcat="Terrenos, Sítios & Imóveis">Terras &amp; Sítios</button>
+    </nav>
 
-    <!-- BARRA DE FILTROS HIERÁRQUICOS -->
-    <section class="filter-card">
-      <div class="filter-grid">
-        <div class="filter-col-wide">
-          <label for="filterSearch">Buscar no Topa-Tudo</label>
-          <input type="text" id="filterSearch" placeholder="Ex: bezerro, queijo, roçadeira, frete, cercador, moto..." />
+    <!-- PAINEL DE BUSCA E FILTROS HIERÁRQUICOS -->
+    <section class="search-dock" aria-label="Filtros de busca">
+      <div class="search-dock-grid">
+        <div class="field-box field-search">
+          <label for="filterSearch">O que você procura?</label>
+          <div class="input-with-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="filterSearch" placeholder="Bezerro, queijo, roçadeira, frete, cercador..." />
+          </div>
         </div>
 
-        <div>
+        <div class="field-box">
           <label for="filterCategory">Categoria</label>
           <select id="filterCategory">
             <option value="">Todas as categorias</option>
-            <option value="Animais & Criação">Animais & Criação</option>
-            <option value="Produtos da Roça & Queijos">Produtos da Roça & Queijos</option>
-            <option value="Silagem, Milho & Insumos">Silagem, Milho & Insumos</option>
-            <option value="Máquinas & Ferramentas">Máquinas & Ferramentas</option>
-            <option value="Serviços Rurais & Frete">Serviços Rurais & Frete</option>
-            <option value="Veículos & Motos">Veículos & Motos</option>
-            <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios & Imóveis</option>
+            <option value="Animais & Criação">Animais &amp; Criação</option>
+            <option value="Produtos da Roça & Queijos">Produtos da Roça &amp; Queijos</option>
+            <option value="Silagem, Milho & Insumos">Silagem, Milho &amp; Insumos</option>
+            <option value="Máquinas & Ferramentas">Máquinas &amp; Ferramentas</option>
+            <option value="Serviços Rurais & Frete">Serviços Rurais &amp; Frete</option>
+            <option value="Veículos & Motos">Veículos &amp; Motos</option>
+            <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios &amp; Imóveis</option>
             <option value="Geral / Topa-Tudo">Geral / Topa-Tudo</option>
           </select>
         </div>
 
-        <div>
+        <div class="field-box">
           <label for="filterDistrict">Distrito / Região</label>
           <select id="filterDistrict">
             <option value="">Todos os distritos</option>
           </select>
         </div>
 
-        <div>
+        <div class="field-box">
           <label for="filterProperty">Fazenda / Comunidade</label>
           <select id="filterProperty">
-            <option value="">Todas as comunidades</option>
+            <option value="">Todas as propriedades</option>
           </select>
         </div>
       </div>
 
-      <div class="filter-footer">
-        <span id="adsCountLabel" class="ads-count-text">Carregando anúncios...</span>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <button type="button" class="btn-link-clear" id="btnToggleLayout">Modo Lista Compacta</button>
-          <button type="button" class="btn-link-clear" id="btnClearFilters">Limpar filtros</button>
+      <div class="search-dock-meta">
+        <span id="adsCountLabel" class="results-counter">Carregando vitrine...</span>
+        <div class="dock-controls">
+          <button type="button" class="text-action" id="btnToggleLayout">Lista Compacta</button>
+          <span class="dot-sep">•</span>
+          <button type="button" class="text-action" id="btnClearFilters">Limpar filtros</button>
         </div>
       </div>
     </section>
 
-    <!-- DESTAQUES VIP / PATROCINADOS -->
-    <section id="vipSection" class="vip-section" style="display:none;">
-      <div class="section-bar">
-        <h2>⭐ Destaques da Região</h2>
-        <button type="button" class="btn-link-vip" id="btnWantVip">Quero destacar meu anúncio</button>
+    <!-- VITRINE DE DESTAQUES VIP -->
+    <section id="vipSection" class="vip-showcase" style="display:none;">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="vip-crown">★</span>
+          <h2>Destaques da Região</h2>
+        </div>
+        <button type="button" class="btn-vip-cta" id="btnWantVip">Destacar meu anúncio</button>
       </div>
-      <div id="vipAdsGrid" class="ads-grid"></div>
+      <div id="vipAdsGrid" class="catalog-grid"></div>
     </section>
 
-    <!-- GRADE PRINCIPAL DE ANÚNCIOS RECENTES -->
+    <!-- VITRINE PRINCIPAL -->
     <section>
-      <div class="section-bar">
+      <div class="section-header">
         <h2>Anúncios Recentes</h2>
       </div>
-      <div id="regularAdsGrid" class="ads-grid">
-        <div class="empty-box" style="grid-column:1/-1;">Carregando vitrine regional...</div>
+      <div id="regularAdsGrid" class="catalog-grid">
+        <div class="empty-state" style="grid-column:1/-1;">Carregando anúncios da região...</div>
       </div>
     </section>
   </main>
 
-  <!-- ================= VISÃO 2: MINHA CONTA (PROPRIEDADES + MEUS ANÚNCIOS) ================= -->
-  <section id="viewAccount" class="main-container" style="display:none;">
-    <div class="view-header-row">
+  <!-- ================= VISÃO 2: MINHAS FAZENDAS & ANÚNCIOS ================= -->
+  <section id="viewAccount" class="container page-shell" style="display:none;">
+    <div class="subpage-header">
       <div>
-        <h2>Minha Conta & Propriedades Cadastradas</h2>
-        <p style="font-size:0.85rem; color:var(--muted);">Cadastre suas fazendas, sítios ou pontos de referência para anunciar com 1 clique.</p>
+        <span class="eyebrow-tag">PERFIL DO PRODUTOR</span>
+        <h2>Minhas Propriedades &amp; Anúncios</h2>
+        <p class="subpage-desc">Cadastre suas fazendas, sítios ou pontos de referência uma única vez para anunciar em segundos.</p>
       </div>
-      <button type="button" class="btn-secondary" id="btnBackFromAccount">← Voltar para a Vitrine</button>
+      <button type="button" class="btn btn-outline" id="btnBackFromAccount">← Voltar à Vitrine</button>
     </div>
 
-    <div class="account-grid">
-      <!-- CADASTRO DE PROPRIEDADES / REFERÊNCIAS FAMILIARES -->
-      <div class="card">
-        <h3 class="card-heading">📍 Minhas Fazendas / Locais</h3>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-          Cadastre cada propriedade ou ponto de atendimento com a referência familiar da região.
-        </p>
+    <div class="two-col-workspace">
+      <div class="surface-card">
+        <h3 class="surface-title">Cadastrar Propriedade / Local</h3>
+        <p class="surface-hint">Identifique o distrito, o nome da fazenda ou comunidade e uma referência familiar conhecida na região.</p>
 
-        <div class="form-group">
+        <div class="field-box">
           <label for="propDistrict">Distrito *</label>
           <select id="propDistrict"></select>
         </div>
 
-        <div class="form-group">
-          <label for="propName">Nome da Fazenda / Comunidade / Bairro *</label>
+        <div class="field-box">
+          <label for="propName">Fazenda / Comunidade / Bairro *</label>
           <input type="text" id="propName" placeholder="Ex: Fazenda da Baixa / Vargem" />
         </div>
 
-        <div class="form-group">
+        <div class="field-box">
           <label for="propFamilyRef">Referência Familiar / Ponto Conhecido *</label>
           <input type="text" id="propFamilyRef" placeholder="Ex: Família do Sr. José / Perto da igreja" />
         </div>
 
-        <div class="form-group">
+        <div class="field-box">
           <label for="propMapsLink">Link do Google Maps (opcional)</label>
           <input type="url" id="propMapsLink" placeholder="https://maps.google.com/..." />
         </div>
 
-        <button type="button" class="btn-primary" id="btnSaveProperty">+ Cadastrar Propriedade</button>
+        <button type="button" class="btn btn-primary btn-block" id="btnSaveProperty">Salvar Propriedade no Perfil</button>
 
-        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
-          <h4 style="font-size:0.86rem; margin-bottom:8px;">Locais Salvos no seu Perfil:</h4>
+        <div class="saved-block">
+          <h4>Propriedades Cadastradas</h4>
           <div id="myPropertiesList"></div>
         </div>
       </div>
 
-      <!-- MEUS ANÚNCIOS PUBLICADOS -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 class="card-heading">📢 Meus Anúncios</h3>
-          <button type="button" class="btn-header-cta" id="btnNewAdFromAccount">+ Novo Anúncio</button>
+      <div class="surface-card">
+        <div class="surface-header-row">
+          <h3 class="surface-title">Meus Anúncios</h3>
+          <button type="button" class="btn btn-amber btn-sm" id="btnNewAdFromAccount">+ Novo Anúncio</button>
         </div>
         <div id="myAdsList"></div>
       </div>
@@ -189,140 +222,139 @@
   </section>
 
   <!-- ================= VISÃO 3: PAINEL ADMIN WHITE-LABEL ================= -->
-  <section id="viewAdmin" class="main-container" style="display:none;">
-    <div class="view-header-row">
+  <section id="viewAdmin" class="container page-shell" style="display:none;">
+    <div class="subpage-header">
       <div>
-        <h2>Painel do Administrador (White-Label)</h2>
-        <p style="font-size:0.85rem; color:var(--muted);">Configure cotações da região, distritos atendidos, destaques VIP e selos de produtores verificados.</p>
+        <span class="eyebrow-tag">ADMINISTRAÇÃO WHITE-LABEL</span>
+        <h2>Configurações do Portal</h2>
+        <p class="subpage-desc">Gerencie cotações do dia, distritos atendidos, selos de verificação e destaques VIP.</p>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span id="adminDirtyBadge" class="dirty-badge">✓ Tudo salvo</span>
-        <button type="button" class="btn-secondary" id="btnBackFromAdmin">← Voltar para a Vitrine</button>
+      <div class="admin-top-controls">
+        <span id="adminDirtyBadge" class="status-pill">✓ Tudo salvo</span>
+        <button type="button" class="btn btn-outline" id="btnBackFromAdmin">← Voltar à Vitrine</button>
       </div>
     </div>
 
-    <!-- COTAÇÕES DO CAMPO NO TOPO -->
-    <div class="card">
-      <h3 class="card-heading" style="margin-bottom:6px;">📊 Cotações de Referência da Região</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Aparecem na barra superior para o produtor consultar todo dia.</p>
+    <div class="surface-card">
+      <h3 class="surface-title">Cotações de Referência da Região</h3>
+      <p class="surface-hint">Valores exibidos na barra superior para consulta rápida dos produtores.</p>
       <div class="grid-3">
-        <div class="form-group">
+        <div class="field-box">
           <label for="admQuoteBoi">Arroba Boi Gordo</label>
           <input type="text" id="admQuoteBoi" class="adm-field" placeholder="R$ 315,00/@" />
         </div>
-        <div class="form-group">
+        <div class="field-box">
           <label for="admQuoteLeite">Litro do Leite</label>
           <input type="text" id="admQuoteLeite" class="adm-field" placeholder="R$ 2,65/L" />
         </div>
-        <div class="form-group">
+        <div class="field-box">
           <label for="admQuoteMilho">Saca Milho (60kg)</label>
           <input type="text" id="admQuoteMilho" class="adm-field" placeholder="R$ 68,00/sc" />
         </div>
-        <div class="form-group">
+        <div class="field-box">
           <label for="admQuoteQueijo">Queijo Artesanal (un)</label>
           <input type="text" id="admQuoteQueijo" class="adm-field" placeholder="R$ 28,00/un" />
         </div>
-        <div class="form-group">
+        <div class="field-box">
           <label for="admQuoteSilagem">Silagem Milho (ton)</label>
           <input type="text" id="admQuoteSilagem" class="adm-field" placeholder="R$ 380,00/t" />
         </div>
-        <div class="form-group">
-          <label for="admQuoteExtra">Item Extra (opcional)</label>
+        <div class="field-box">
+          <label for="admQuoteExtra">Indicador Extra</label>
           <input type="text" id="admQuoteExtra" class="adm-field" placeholder="Bezerro: R$ 1.850" />
         </div>
       </div>
     </div>
 
-    <!-- IDENTIDADE E TERRITÓRIO WHITE-LABEL -->
-    <div class="card">
-      <h3 class="card-heading" style="margin-bottom:12px;">Identidade e Território do Portal</h3>
-
+    <div class="surface-card">
+      <h3 class="surface-title">Identidade &amp; Território</h3>
       <div class="grid-2">
-        <div class="form-group">
+        <div class="field-box">
           <label for="admPortalName">Nome do Portal</label>
           <input type="text" id="admPortalName" class="adm-field" />
         </div>
-        <div class="form-group">
+        <div class="field-box">
           <label for="admRegionLabel">Cidade / Região Principal</label>
           <input type="text" id="admRegionLabel" class="adm-field" />
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="admHeroTitle">Título de Destaque na Vitrine</label>
+      <div class="field-box">
+        <label for="admHeroTitle">Título Principal da Vitrine</label>
         <input type="text" id="admHeroTitle" class="adm-field" />
       </div>
 
-      <div class="form-group">
-        <label for="admHeroSubtitle">Subtítulo / Descrição</label>
+      <div class="field-box">
+        <label for="admHeroSubtitle">Subtítulo de Apresentação</label>
         <input type="text" id="admHeroSubtitle" class="adm-field" />
       </div>
 
       <div class="grid-2">
-        <div class="form-group">
+        <div class="field-box">
           <label for="admWhatsapp">WhatsApp do Administrador (55 + DDD + Número)</label>
           <input type="text" id="admWhatsapp" class="adm-field" />
         </div>
-        <div class="form-group">
-          <label for="admVipPriceText">Valor / Regra do Destaque VIP</label>
+        <div class="field-box">
+          <label for="admVipPriceText">Condição do Destaque VIP</label>
           <input type="text" id="admVipPriceText" class="adm-field" />
         </div>
       </div>
 
-      <div class="form-group">
+      <div class="field-box">
         <label for="admDistrictsList">Distritos e Localidades Atendidas (separados por vírgula)</label>
         <textarea id="admDistrictsList" rows="2" class="adm-field"></textarea>
       </div>
 
-      <button type="button" class="btn-primary" id="btnSaveAdminPortal">Salvar Todas as Configurações</button>
+      <button type="button" class="btn btn-primary btn-block" id="btnSaveAdminPortal">Salvar Configurações do Portal</button>
     </div>
 
-    <!-- GESTÃO DE PRODUTORES (SELO VERIFICADO) -->
-    <div class="card">
-      <h3 class="card-heading" style="margin-bottom:12px;">✅ Produtores Cadastrados (Selo de Verificado da Região)</h3>
+    <div class="surface-card">
+      <h3 class="surface-title">Produtores Cadastrados (Selo Verificado)</h3>
       <div id="adminUsersList"></div>
     </div>
 
-    <!-- MODERAÇÃO E DESTAQUES VIP -->
-    <div class="card">
-      <h3 class="card-heading" style="margin-bottom:12px;">⭐ Gerenciar Anúncios (Promover a VIP / Moderar)</h3>
+    <div class="surface-card">
+      <h3 class="surface-title">Anúncios Publicados (VIP &amp; Moderação)</h3>
       <div id="adminAdsList"></div>
     </div>
   </section>
 
-  <!-- ================= MODAL: CRIAR NOVO ANÚNCIO ================= -->
-  <div class="modal-backdrop" id="postAdModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>Publicar no Topa-Tudo do Produtor</h3>
-        <button type="button" class="btn-close-x" id="btnClosePostModal">✕</button>
+  <!-- ================= MODAL: PUBLICAR ANÚNCIO ================= -->
+  <div class="modal-overlay" id="postAdModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <span class="eyebrow-tag">NOVO ANÚNCIO</span>
+          <h3>Publicar na Vitrine</h3>
+        </div>
+        <button type="button" class="btn-close-circle" id="btnClosePostModal" aria-label="Fechar">✕</button>
       </div>
 
-      <div class="form-group">
-        <label for="adPropertySelect">Onde está este item / serviço? (Propriedade Cadastrada) *</label>
+      <div class="field-box">
+        <label for="adPropertySelect">Onde está este item ou serviço? *</label>
         <select id="adPropertySelect"></select>
-        <button type="button" class="btn-link-inline" id="btnQuickAddPropFromModal">+ Cadastrar nova fazenda/local antes</button>
+        <button type="button" class="text-action" style="margin-top:4px;" id="btnQuickAddPropFromModal">+ Cadastrar nova fazenda ou local</button>
       </div>
 
       <div class="grid-2">
-        <div class="form-group">
+        <div class="field-box">
           <label for="adCategory">Categoria *</label>
           <select id="adCategory">
-            <option value="Animais & Criação">Animais & Criação</option>
-            <option value="Produtos da Roça & Queijos">Produtos da Roça & Queijos</option>
-            <option value="Silagem, Milho & Insumos">Silagem, Milho & Insumos</option>
-            <option value="Máquinas & Ferramentas">Máquinas & Ferramentas</option>
-            <option value="Serviços Rurais & Frete">Serviços Rurais & Frete</option>
-            <option value="Veículos & Motos">Veículos & Motos</option>
-            <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios & Imóveis</option>
+            <option value="Animais & Criação">Animais &amp; Criação</option>
+            <option value="Produtos da Roça & Queijos">Produtos da Roça &amp; Queijos</option>
+            <option value="Silagem, Milho & Insumos">Silagem, Milho &amp; Insumos</option>
+            <option value="Máquinas & Ferramentas">Máquinas &amp; Ferramentas</option>
+            <option value="Serviços Rurais & Frete">Serviços Rurais &amp; Frete</option>
+            <option value="Veículos & Motos">Veículos &amp; Motos</option>
+            <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios &amp; Imóveis</option>
             <option value="Geral / Topa-Tudo">Geral / Topa-Tudo</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="adPriceType">Tipo de Negócio *</label>
+        <div class="field-box">
+          <label for="adPriceType">Condição *</label>
           <select id="adPriceType">
-            <option value="valor">Preço em R$</option>
+            <option value="valor">Valor em R$</option>
             <option value="combinar">A combinar</option>
             <option value="troca">Aceito troca</option>
           </select>
@@ -330,98 +362,98 @@
       </div>
 
       <div class="grid-2">
-        <div class="form-group">
+        <div class="field-box">
           <label for="adTitle">Título do Anúncio *</label>
           <input type="text" id="adTitle" placeholder="Ex: 4 Bezerros Nelore desmamados" />
         </div>
-        <div class="form-group" id="adPriceInputWrap">
-          <label for="adPriceValue">Valor (R$)</label>
+        <div class="field-box" id="adPriceInputWrap">
+          <label for="adPriceValue">Preço (R$)</label>
           <input type="text" id="adPriceValue" placeholder="Ex: 1.850,00" />
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="adDescription">Detalhes (raça, peso, quantidade, entrega, horário...)</label>
-        <textarea id="adDescription" rows="3" placeholder="Descreva bem para facilitar a negociação..."></textarea>
+      <div class="field-box">
+        <label for="adDescription">Descrição completa (raça, peso, quantidade, entrega, horário...)</label>
+        <textarea id="adDescription" rows="3" placeholder="Informe detalhes claros para agilizar a negociação no WhatsApp..."></textarea>
       </div>
 
-      <div class="form-group">
-        <label for="adPhotosInput">Fotos (até 3 imagens — comprimidas automaticamente)</label>
+      <div class="field-box">
+        <label for="adPhotosInput">Fotos do Lote / Produto (até 3 fotos)</label>
         <input type="file" id="adPhotosInput" accept="image/*" multiple />
-        <div id="adPhotosPreview" class="photos-preview-row"></div>
+        <div id="adPhotosPreview" class="thumbs-strip"></div>
       </div>
 
-      <button type="button" class="btn-primary" id="btnPublishAd">Publicar Agora na Vitrine</button>
+      <button type="button" class="btn btn-primary btn-block" id="btnPublishAd">Publicar Agora</button>
     </div>
   </div>
 
-  <!-- ================= MODAL: DETALHES DO ANÚNCIO & REPUTAÇÃO ================= -->
-  <div class="modal-backdrop" id="adDetailModal">
-    <div class="modal-box" style="max-width:580px;">
-      <div class="modal-header">
-        <span id="detailCategoryBadge" class="cat-badge">Categoria</span>
-        <button type="button" class="btn-close-x" id="btnCloseDetailModal">✕</button>
+  <!-- ================= MODAL: DETALHES DO ANÚNCIO & GALERIA ================= -->
+  <div class="modal-overlay" id="adDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="modal-top">
+        <span id="detailCategoryBadge" class="category-tag">Categoria</span>
+        <button type="button" class="btn-close-circle" id="btnCloseDetailModal" aria-label="Fechar">✕</button>
       </div>
       <div id="detailContent"></div>
     </div>
   </div>
 
-  <!-- ================= MODAL: LOGIN / CADASTRO ================= -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-box" style="max-width:430px;">
-      <div class="modal-header">
-        <h3 id="authModalTitle">Entrar ou Criar Conta</h3>
-        <button type="button" class="btn-close-x" id="btnCloseAuthModal">✕</button>
+  <!-- ================= MODAL: ENTRAR / CADASTRAR ================= -->
+  <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-top">
+        <h3 id="authModalTitle">Acesso do Produtor</h3>
+        <button type="button" class="btn-close-circle" id="btnCloseAuthModal" aria-label="Fechar">✕</button>
       </div>
 
-      <div class="auth-tabs">
+      <div class="segmented-control">
         <button type="button" id="tabAuthLogin" class="active">Já tenho conta</button>
         <button type="button" id="tabAuthRegister">Criar Cadastro</button>
       </div>
 
-      <div id="authErrorBox" class="error-banner"></div>
+      <div id="authErrorBox" class="alert-error"></div>
 
       <div id="registerExtraFields" style="display:none;">
-        <div class="form-group">
-          <label for="regUserName">Seu Nome / Apelido na Região *</label>
+        <div class="field-box">
+          <label for="regUserName">Nome ou Apelido na Região *</label>
           <input type="text" id="regUserName" placeholder="Ex: Victor Maia / Zé da Vargem" />
         </div>
-        <div class="form-group">
-          <label for="regUserWhatsapp">Seu WhatsApp (para compradores te chamarem) *</label>
+        <div class="field-box">
+          <label for="regUserWhatsapp">WhatsApp para Contato *</label>
           <input type="text" id="regUserWhatsapp" placeholder="(31) 99999-9999" />
         </div>
       </div>
 
-      <div class="form-group">
+      <div class="field-box">
         <label for="authEmail">E-mail *</label>
         <input type="email" id="authEmail" placeholder="seuemail@exemplo.com" />
       </div>
 
-      <div class="form-group">
+      <div class="field-box">
         <label for="authPassword">Senha (mínimo 6 caracteres) *</label>
         <input type="password" id="authPassword" placeholder="••••••••" />
       </div>
 
-      <button type="button" class="btn-primary" id="btnSubmitAuth">Entrar</button>
+      <button type="button" class="btn btn-primary btn-block" id="btnSubmitAuth">Entrar</button>
     </div>
   </div>
 
-  <!-- ================= MODAL: PROTEÇÃO CONTRA SAÍDA SEM SALVAR ================= -->
-  <div class="modal-backdrop" id="unsavedModal">
-    <div class="modal-box" style="max-width:420px;">
-      <h3 style="margin-bottom:8px;">Alterações não salvas</h3>
-      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
-        Você modificou as configurações do portal e ainda não salvou. O que deseja fazer?
+  <!-- ================= MODAL: ALTERAÇÕES NÃO SALVAS ================= -->
+  <div class="modal-overlay" id="unsavedModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <h3 style="margin-bottom:6px;">Alterações não salvas</h3>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:16px;">
+        Você alterou configurações do portal e ainda não salvou. Como deseja prosseguir?
       </p>
       <div style="display:grid; gap:8px;">
-        <button type="button" class="btn-primary" id="btnUnsavedSave">Salvar e Sair</button>
-        <button type="button" class="btn-secondary" id="btnUnsavedDiscard">Sair e manter configurações antigas</button>
-        <button type="button" class="btn-danger-outline" id="btnUnsavedStay">Continuar editando</button>
+        <button type="button" class="btn btn-primary btn-block" id="btnUnsavedSave">Salvar e Sair</button>
+        <button type="button" class="btn btn-outline btn-block" id="btnUnsavedDiscard">Sair sem salvar</button>
+        <button type="button" class="btn btn-danger-soft btn-block" id="btnUnsavedStay">Continuar editando</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast-pill" id="toast"></div>
 
   <script type="module" src="app.js"></script>
 </body>
