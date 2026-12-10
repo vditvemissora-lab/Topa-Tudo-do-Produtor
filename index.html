@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Topa-Tudo do Produtor — Negócios, Cotações e Serviços do Campo</title>
+
+  <!-- Configuração PWA (Aplicativo Instalável no Celular) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#113926" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Topa-Tudo" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- Tipografia & Estilos -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -109,7 +119,7 @@
             <option value="Produtos da Roça & Queijos">Produtos da Roça &amp; Queijos</option>
             <option value="Silagem, Milho & Insumos">Silagem, Milho &amp; Insumos</option>
             <option value="Máquinas & Ferramentas">Máquinas &amp; Ferramentas</option>
-            <option value="Serviços Rurais & Frete">Serviços Rurais &amp; Frete</option>
+            <option value="Serviços Rurais & Frete">Serviços &amp; Frete</option>
             <option value="Veículos & Motos">Veículos &amp; Motos</option>
             <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios &amp; Imóveis</option>
             <option value="Geral / Topa-Tudo">Geral / Topa-Tudo</option>
@@ -157,13 +167,13 @@
     </section>
   </main>
 
-  <!-- ================= VISÃO 2: MEUS LOCAIS & ANÚNCIOS (SIMPLIFICADO) ================= -->
+  <!-- ================= VISÃO 2: MEUS LOCAIS & ANÚNCIOS ================= -->
   <section id="viewAccount" class="container page-shell" style="display:none;">
     <div class="subpage-header">
       <div>
         <span class="eyebrow-tag">PERFIL DO PRODUTOR</span>
         <h2>Meus Locais &amp; Anúncios</h2>
-        <p class="subpage-desc">Escolha o distrito da região e informe a referência de parente ou fazenda para anunciar rápido.</p>
+        <p class="subpage-desc">Escolha ou digite o distrito da região e informe a referência de parente ou fazenda para anunciar rápido.</p>
       </div>
       <button type="button" class="btn btn-outline" id="btnBackFromAccount">← Voltar à Vitrine</button>
     </div>
@@ -171,11 +181,24 @@
     <div class="two-col-workspace">
       <div class="surface-card">
         <h3 class="surface-title">Cadastrar Local na Região</h3>
-        <p class="surface-hint">Só escolher o distrito já cadastrado e dizer de quem é parente ou o nome do lugar.</p>
+        <p class="surface-hint">Clique para escolher um distrito da lista ou digite o nome do lugar.</p>
 
         <div class="field-box">
           <label for="propDistrict">Distrito / Região *</label>
-          <select id="propDistrict"></select>
+          <input type="text" id="propDistrict" list="districtsDatalist" placeholder="Clique para escolher ou digite o distrito..." autocomplete="off" />
+          <datalist id="districtsDatalist">
+            <option value="Vargem do Itacolomi"></option>
+            <option value="Mainart"></option>
+            <option value="Padre Viegas"></option>
+            <option value="Cachoeira do Brumado"></option>
+            <option value="Sede / Centro"></option>
+            <option value="Monsenhor Horta"></option>
+            <option value="Furquim"></option>
+            <option value="Bandeirantes"></option>
+            <option value="Camargos"></option>
+            <option value="Santa Rita Durão"></option>
+            <option value="Passagem de Mariana"></option>
+          </datalist>
         </div>
 
         <div class="field-box">
@@ -436,5 +459,12 @@
   <div class="toast-pill" id="toast"></div>
 
   <script type="module" src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
