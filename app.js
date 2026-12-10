@@ -25,8 +25,9 @@ const DEFAULT_PORTAL_CONFIG = {
   quoteSilagem: "R$ 380,00/t",
   quoteExtra: "Bezerro: R$ 1.850",
   districts: [
-    "Sede / Centro",
     "Vargem do Itacolomi",
+    "Mainart",
+    "Sede / Centro",
     "Padre Viegas",
     "Cachoeira do Brumado",
     "Monsenhor Horta",
@@ -155,7 +156,9 @@ function applyPortalConfig(cfg) {
   if (districts.includes(currentFilterVal)) filterDist.value = currentFilterVal;
 
   const propDist = document.getElementById("propDistrict");
+  const currentPropDist = propDist.value;
   propDist.innerHTML = districts.map(d => `<option value="${d}">${d}</option>`).join("");
+  if (districts.includes(currentPropDist)) propDist.value = currentPropDist;
 }
 
 function populateAdminFields(cfg) {
@@ -174,6 +177,9 @@ function populateAdminFields(cfg) {
   document.getElementById("admDistrictsList").value = (cfg.districts || DEFAULT_PORTAL_CONFIG.districts).join(", ");
   setAdminDirty(false);
 }
+
+// Preenche imediatamente na abertura da tela para nunca ficar vazio
+applyPortalConfig(portalConfig);
 
 function setAdminDirty(dirty) {
   temAlteracoesNaoSalvas = dirty;
@@ -268,14 +274,20 @@ document.querySelectorAll(".adm-field").forEach(el => {
 
 document.getElementById("btnSaveAdminPortal").addEventListener("click", saveAdminConfig);
 
-onSnapshot(doc(db, "topatudo_config", "geral"), (snap) => {
-  const data = snap.exists() ? { ...DEFAULT_PORTAL_CONFIG, ...snap.data() } : { ...DEFAULT_PORTAL_CONFIG };
-  portalConfig = { ...data };
-  applyPortalConfig(portalConfig);
-  if (!temAlteracoesNaoSalvas) {
-    populateAdminFields(portalConfig);
+onSnapshot(
+  doc(db, "topatudo_config", "geral"),
+  (snap) => {
+    const data = snap.exists() ? { ...DEFAULT_PORTAL_CONFIG, ...snap.data() } : { ...DEFAULT_PORTAL_CONFIG };
+    portalConfig = { ...data };
+    applyPortalConfig(portalConfig);
+    if (!temAlteracoesNaoSalvas) {
+      populateAdminFields(portalConfig);
+    }
+  },
+  () => {
+    applyPortalConfig(DEFAULT_PORTAL_CONFIG);
   }
-});
+);
 
 // ================= NAVEGAÇÃO ENTRE TELAS =================
 function switchView(viewName) {
@@ -419,37 +431,41 @@ onSnapshot(query(collection(db, "topatudo_avaliacoes"), orderBy("createdAt", "de
   renderFeed();
 });
 
-// ================= CADASTRO DE PROPRIEDADES / FAZENDAS =================
+// ================= CADASTRO SIMPLES DE LOCAL / REFERÊNCIA DE PARENTE =================
 document.getElementById("btnSaveProperty").addEventListener("click", async () => {
   if (!currentUser || !userProfile) return;
   const district = document.getElementById("propDistrict").value;
-  const name = document.getElementById("propName").value.trim();
   const familyRef = document.getElementById("propFamilyRef").value.trim();
-  const mapsLink = document.getElementById("propMapsLink").value.trim();
 
-  if (!name || !familyRef) {
-    showToast("Informe o nome da fazenda/comunidade e a referência familiar.");
+  if (!district) {
+    showToast("Selecione o distrito da região.");
+    return;
+  }
+
+  if (!familyRef) {
+    showToast("Informe a referência de parente ou nome do lugar.");
     return;
   }
 
   const newProp = {
     id: "prop_" + Date.now(),
     district,
-    name,
-    familyRef,
-    mapsLink
+    familyRef
   };
 
-  const updatedProps = [...(userProfile.properties || []), newProp];
-  await setDoc(doc(db, "topatudo_usuarios", currentUser.uid), {
-    ...userProfile,
-    properties: updatedProps
-  }, { merge: true });
+  try {
+    const updatedProps = [...(userProfile.properties || []), newProp];
+    await setDoc(doc(db, "topatudo_usuarios", currentUser.uid), {
+      ...userProfile,
+      properties: updatedProps
+    }, { merge: true });
 
-  document.getElementById("propName").value = "";
-  document.getElementById("propFamilyRef").value = "";
-  document.getElementById("propMapsLink").value = "";
-  showToast("Propriedade salva no seu perfil!");
+    document.getElementById("propFamilyRef").value = "";
+    showToast("Local salvo no seu perfil!");
+  } catch (err) {
+    console.error("Erro ao salvar local:", err);
+    showToast("Erro de permissão no Firebase. Verifique as regras do Firestore.");
+  }
 });
 
 function renderMyProperties() {
@@ -457,16 +473,16 @@ function renderMyProperties() {
   const props = userProfile?.properties || [];
 
   if (props.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">Nenhuma propriedade cadastrada ainda. Adicione acima para anunciar.</div>';
+    listEl.innerHTML = '<div class="empty-state">Nenhum local cadastrado ainda. Escolha o distrito acima e salve.</div>';
     return;
   }
 
   listEl.innerHTML = props.map(p => `
     <div class="data-row">
       <div>
-        <strong style="font-size:0.9rem;">${p.name}</strong>
-        <div style="font-size:0.78rem; color:var(--text-secondary);">
-          Distrito: <strong>${p.district}</strong> • Ref: ${p.familyRef}
+        <strong style="font-size:0.9rem;">${p.district}</strong>
+        <div style="font-size:0.8rem; color:var(--text-secondary);">
+          Ref: ${p.familyRef || p.name || "-"}
         </div>
       </div>
       <button type="button" class="btn btn-danger-soft btn-sm" data-del-prop="${p.id}">Remover</button>
@@ -477,7 +493,7 @@ function renderMyProperties() {
     btn.addEventListener("click", async () => {
       const filtered = props.filter(item => item.id !== btn.dataset.delProp);
       await updateDoc(doc(db, "topatudo_usuarios", currentUser.uid), { properties: filtered });
-      showToast("Propriedade removida.");
+      showToast("Local removido.");
     });
   });
 }
@@ -492,13 +508,13 @@ function openPostAdFlow() {
   const props = userProfile?.properties || [];
   if (props.length === 0) {
     switchView("account");
-    showToast("Cadastre primeiro sua fazenda, sítio ou ponto de referência.");
+    showToast("Escolha primeiro o distrito e a referência de parente.");
     return;
   }
 
   const sel = document.getElementById("adPropertySelect");
   sel.innerHTML = props.map(p => `
-    <option value="${p.id}">${p.name} — ${p.district} (${p.familyRef})</option>
+    <option value="${p.id}">${p.district} — ${p.familyRef || p.name}</option>
   `).join("");
 
   compressedPhotosBuffer = [];
@@ -548,7 +564,7 @@ document.getElementById("btnPublishAd").addEventListener("click", async () => {
   const description = document.getElementById("adDescription").value.trim();
 
   if (!chosenProp || !title) {
-    showToast("Preencha o título e selecione a propriedade.");
+    showToast("Preencha o título e selecione o distrito.");
     return;
   }
 
@@ -564,9 +580,7 @@ document.getElementById("btnPublishAd").addEventListener("click", async () => {
     ownerName: userProfile.name || "Produtor",
     ownerWhatsapp: userProfile.whatsapp || "",
     district: chosenProp.district,
-    propertyName: chosenProp.name,
-    familyRef: chosenProp.familyRef,
-    mapsLink: chosenProp.mapsLink || "",
+    familyRef: chosenProp.familyRef || chosenProp.name || "",
     category,
     title,
     priceDisplay,
@@ -588,28 +602,10 @@ document.getElementById("btnPublishAd").addEventListener("click", async () => {
 // ================= VITRINE, FILTROS & DETALHES =================
 onSnapshot(query(collection(db, "topatudo_anuncios"), orderBy("createdAt", "desc")), (snap) => {
   allAds = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  updatePropertySubfilterOptions();
   renderFeed();
   renderMyAds();
   renderAdminAds();
 });
-
-function updatePropertySubfilterOptions() {
-  const selectedDistrict = document.getElementById("filterDistrict").value;
-  const propSelect = document.getElementById("filterProperty");
-  const prevVal = propSelect.value;
-
-  const activeAds = allAds.filter(a => a.status === "active");
-  const scopedAds = selectedDistrict
-    ? activeAds.filter(a => a.district === selectedDistrict)
-    : activeAds;
-
-  const uniqueProps = [...new Set(scopedAds.map(a => a.propertyName).filter(Boolean))].sort();
-  propSelect.innerHTML = `<option value="">Todas as propriedades</option>` +
-    uniqueProps.map(p => `<option value="${p}">${p}</option>`).join("");
-
-  if (uniqueProps.includes(prevVal)) propSelect.value = prevVal;
-}
 
 function buildAdCardHtml(ad) {
   const photos = Array.isArray(ad.photos) ? ad.photos : [];
@@ -623,10 +619,11 @@ function buildAdCardHtml(ad) {
   const ownerDoc = allUsersMap[ad.ownerUid];
   const isVerified = Boolean(ownerDoc?.verified);
   const ratingInfo = getSellerRatingSummary(ad.ownerUid);
+  const refDisplay = ad.familyRef || ad.propertyName || "Região";
 
   const zapDigits = cleanDigits(ad.ownerWhatsapp);
   const waNumber = zapDigits.startsWith("55") ? zapDigits : `55${zapDigits}`;
-  const waMsg = `Olá ${ad.ownerName}! Vi seu anúncio *"${ad.title}"* (${ad.propertyName} - ${ad.district}) no ${portalConfig.portalName} e tenho interesse.`;
+  const waMsg = `Olá ${ad.ownerName}! Vi seu anúncio *"${ad.title}"* (${ad.district} • ${refDisplay}) no ${portalConfig.portalName} e tenho interesse.`;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg)}`;
 
   return `
@@ -642,8 +639,8 @@ function buildAdCardHtml(ad) {
           <div class="ad-price">${ad.priceDisplay}</div>
           <h3 class="listing-title" data-open-ad="${ad.id}">${ad.title}</h3>
           <div class="property-tag">
-            <span class="property-tag-main">${ad.propertyName} • ${ad.district}</span>
-            <span class="property-tag-ref">Ref: ${ad.familyRef}</span>
+            <span class="property-tag-main">📍 ${ad.district}</span>
+            <span class="property-tag-ref">Ref: ${refDisplay}</span>
           </div>
         </div>
         <div>
@@ -676,7 +673,6 @@ function renderFeed() {
   const term = (document.getElementById("filterSearch").value || "").toLowerCase().trim();
   const cat = document.getElementById("filterCategory").value;
   const dist = document.getElementById("filterDistrict").value;
-  const prop = document.getElementById("filterProperty").value;
   const now = Date.now();
 
   document.querySelectorAll(".cat-chip").forEach(btn => {
@@ -688,9 +684,8 @@ function renderFeed() {
     if (ad.expiresAt && now > ad.expiresAt) return false;
     if (cat && ad.category !== cat) return false;
     if (dist && ad.district !== dist) return false;
-    if (prop && ad.propertyName !== prop) return false;
     if (term) {
-      const hay = `${ad.title} ${ad.description} ${ad.propertyName} ${ad.district} ${ad.familyRef} ${ad.ownerName}`.toLowerCase();
+      const hay = `${ad.title} ${ad.description} ${ad.propertyName || ""} ${ad.district} ${ad.familyRef} ${ad.ownerName}`.toLowerCase();
       if (!hay.includes(term)) return false;
     }
     return true;
@@ -725,7 +720,8 @@ function renderFeed() {
     btn.addEventListener("click", async () => {
       const ad = allAds.find(a => a.id === btn.dataset.shareAd);
       if (!ad) return;
-      const shareText = `*${ad.title}* — *${ad.priceDisplay}*\nLocal: ${ad.propertyName} (${ad.district} • Ref: ${ad.familyRef})\nProdutor: ${ad.ownerName}\nVeja no ${portalConfig.portalName}: ${window.location.origin}`;
+      const refDisplay = ad.familyRef || ad.propertyName || "";
+      const shareText = `*${ad.title}* — *${ad.priceDisplay}*\nDistrito: ${ad.district} (${refDisplay})\nProdutor: ${ad.ownerName}\nVeja no ${portalConfig.portalName}: ${window.location.origin}`;
 
       if (navigator.share) {
         try {
@@ -749,6 +745,7 @@ function openAdDetail(adId) {
   const sellerReviews = allSellerRatings.filter(r => r.sellerUid === ad.ownerUid);
   const ratingInfo = getSellerRatingSummary(ad.ownerUid);
   const photos = Array.isArray(ad.photos) ? ad.photos : [];
+  const refDisplay = ad.familyRef || ad.propertyName || "Região";
 
   document.getElementById("detailCategoryBadge").textContent = ad.category;
 
@@ -769,7 +766,7 @@ function openAdDetail(adId) {
 
   const zapDigits = cleanDigits(ad.ownerWhatsapp);
   const waNumber = zapDigits.startsWith("55") ? zapDigits : `55${zapDigits}`;
-  const waMsg = `Olá ${ad.ownerName}! Vi seu anúncio *"${ad.title}"* (${ad.propertyName} - ${ad.district}) no ${portalConfig.portalName}.`;
+  const waMsg = `Olá ${ad.ownerName}! Vi seu anúncio *"${ad.title}"* (${ad.district} • ${refDisplay}) no ${portalConfig.portalName}.`;
 
   const reviewsHtml = sellerReviews.length === 0
     ? `<div style="font-size:0.8rem; color:var(--text-muted);">Ainda não há avaliações registradas para este produtor.</div>`
@@ -785,12 +782,11 @@ function openAdDetail(adId) {
     <h3 style="font-size:1.18rem; margin-bottom:12px;">${ad.title}</h3>
 
     <div class="property-tag" style="padding:12px 14px; margin-bottom:14px;">
-      <span class="property-tag-main" style="font-size:0.86rem;">Propriedade: ${ad.propertyName} — Distrito de ${ad.district}</span>
-      <span class="property-tag-ref" style="font-size:0.82rem;">Referência / Família: ${ad.familyRef}</span>
+      <span class="property-tag-main" style="font-size:0.86rem;">📍 Distrito: ${ad.district}</span>
+      <span class="property-tag-ref" style="font-size:0.82rem;">Referência: ${refDisplay}</span>
       <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:6px;">
         Produtor: <strong>${ad.ownerName}</strong> ${isVerified ? `<span class="verified-seal">✓ Verificado</span>` : ""} • Publicado ${timeAgo(ad.createdAt)}
       </div>
-      ${ad.mapsLink ? `<div style="margin-top:8px;"><a href="${ad.mapsLink}" target="_blank" rel="noopener" style="color:var(--forest-800); font-weight:700; font-size:0.82rem;">Abrir localização no Google Maps →</a></div>` : ""}
     </div>
 
     <p style="font-size:0.92rem; color:var(--text-secondary); white-space:pre-line; margin-bottom:16px;">${ad.description || "Sem descrição adicional."}</p>
@@ -873,17 +869,12 @@ document.getElementById("btnToggleLayout").addEventListener("click", (e) => {
 
 document.getElementById("filterSearch").addEventListener("input", renderFeed);
 document.getElementById("filterCategory").addEventListener("change", renderFeed);
-document.getElementById("filterDistrict").addEventListener("change", () => {
-  updatePropertySubfilterOptions();
-  renderFeed();
-});
-document.getElementById("filterProperty").addEventListener("change", renderFeed);
+document.getElementById("filterDistrict").addEventListener("change", renderFeed);
 
 document.getElementById("btnClearFilters").addEventListener("click", () => {
   document.getElementById("filterSearch").value = "";
   document.getElementById("filterCategory").value = "";
   document.getElementById("filterDistrict").value = "";
-  updatePropertySubfilterOptions();
   renderFeed();
 });
 
@@ -911,7 +902,7 @@ function renderMyAds() {
         <div style="flex:1; min-width:200px;">
           <strong style="font-size:0.92rem;">${ad.title}</strong>
           <div style="font-size:0.78rem; color:var(--text-secondary);">
-            ${ad.priceDisplay} • ${ad.propertyName} (${ad.district}) •
+            ${ad.priceDisplay} • ${ad.district} (${ad.familyRef || ad.propertyName || ""}) •
             <strong style="color:${isSold ? "var(--danger)" : "var(--forest-800)"};">${isSold ? "VENDIDO" : "NO AR"}</strong>
           </div>
         </div>
@@ -967,7 +958,7 @@ function renderAdminUsers(users) {
       <div>
         <strong style="font-size:0.9rem;">${u.name || "Produtor"} ${u.verified ? `<span class="verified-seal">✓ Verificado</span>` : ""}</strong>
         <div style="font-size:0.78rem; color:var(--text-secondary);">
-          ${u.email} • WhatsApp: ${u.whatsapp || "-"} • ${(u.properties || []).length} propriedade(s)
+          ${u.email} • WhatsApp: ${u.whatsapp || "-"} • ${(u.properties || []).length} local(is)
         </div>
       </div>
       <button type="button" class="btn btn-outline btn-sm" style="background:${u.verified ? "var(--forest-100)" : "#ffffff"};" data-toggle-ver="${u.id}" data-is-ver="${Boolean(u.verified)}">
@@ -999,7 +990,7 @@ function renderAdminAds() {
       <div style="flex:1; min-width:210px;">
         <strong style="font-size:0.9rem;">${ad.title} ${ad.vip ? "★" : ""}</strong>
         <div style="font-size:0.78rem; color:var(--text-secondary);">
-          ${ad.ownerName} • ${ad.propertyName} (${ad.district}) • ${ad.priceDisplay}
+          ${ad.ownerName} • ${ad.district} (${ad.familyRef || ad.propertyName || ""}) • ${ad.priceDisplay}
         </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
