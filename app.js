@@ -15,7 +15,7 @@ const DEFAULT_PORTAL_CONFIG = {
   portalName: "Topa-Tudo do Produtor",
   regionLabel: "Mariana & Distritos",
   heroTitle: "Negócios Direto do Campo & Comércio Regional",
-  heroSubtitle: "Gado, queijo artesanal, silagem, ferramentas, fretes rurais, mão de obra e terras direto com quem é da região.",
+  heroSubtitle: "Gado, queijo artesanal, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.",
   whatsapp: "5531999999999",
   vipPriceText: "R$ 15,00 por 7 dias em destaque no topo",
   quoteBoi: "R$ 315,00/@",
@@ -72,7 +72,7 @@ function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2600);
+  setTimeout(() => el.classList.remove("show"), 2700);
 }
 
 function cleanDigits(str) {
@@ -102,7 +102,7 @@ function getSellerRatingSummary(ownerUid) {
   return { avg: avg.toFixed(1), count: items.length };
 }
 
-function compressImageFile(file, maxWidth = 760, quality = 0.68) {
+function compressImageFile(file, maxWidth = 820, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -141,7 +141,7 @@ function applyPortalConfig(cfg) {
   ].filter(Boolean);
 
   document.getElementById("quotesTickerList").innerHTML = quotes
-    .map(q => `<span class="quote-chip">${q}</span>`)
+    .map(q => `<span class="market-item">${q}</span>`)
     .join("");
 
   const districts = Array.isArray(cfg.districts) && cfg.districts.length > 0
@@ -212,10 +212,10 @@ async function saveAdminConfig() {
   setAdminDirty(false);
 
   const btn = document.getElementById("btnSaveAdminPortal");
-  btn.textContent = "✓ Salvo!";
+  btn.textContent = "✓ Configurações Salvas!";
   btn.classList.add("saved-ok");
   setTimeout(() => {
-    btn.textContent = "Salvar Todas as Configurações";
+    btn.textContent = "Salvar Configurações do Portal";
     btn.classList.remove("saved-ok");
   }, 2000);
 }
@@ -308,7 +308,7 @@ function openAuthModal(mode = "login", callbackAfter = null) {
   document.getElementById("tabAuthLogin").classList.toggle("active", mode === "login");
   document.getElementById("tabAuthRegister").classList.toggle("active", mode === "register");
   document.getElementById("registerExtraFields").style.display = mode === "register" ? "block" : "none";
-  document.getElementById("btnSubmitAuth").textContent = mode === "login" ? "Entrar" : "Criar Minha Conta";
+  document.getElementById("btnSubmitAuth").textContent = mode === "login" ? "Entrar" : "Criar Cadastro";
   document.getElementById("authModal").classList.add("open");
 }
 
@@ -324,7 +324,7 @@ document.getElementById("btnSubmitAuth").addEventListener("click", async () => {
   errBox.style.display = "none";
 
   if (!email || !pass) {
-    errBox.textContent = "Preencha e-mail e senha.";
+    errBox.textContent = "Informe seu e-mail e sua senha.";
     errBox.style.display = "block";
     return;
   }
@@ -361,8 +361,8 @@ document.getElementById("btnSubmitAuth").addEventListener("click", async () => {
     }
   } catch (err) {
     errBox.textContent = err.code === "auth/email-already-in-use"
-      ? "Este e-mail já tem cadastro. Clique em 'Já tenho conta'."
-      : "Erro ao entrar: verifique e-mail e senha.";
+      ? "Este e-mail já está cadastrado. Clique em 'Já tenho conta'."
+      : "Não foi possível entrar. Verifique e-mail e senha.";
     errBox.style.display = "block";
   }
 });
@@ -383,7 +383,7 @@ onAuthStateChanged(auth, (user) => {
     isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
     document.getElementById("guestHeaderActions").style.display = "none";
     document.getElementById("userHeaderActions").style.display = "flex";
-    document.getElementById("btnNavAdmin").style.display = isAdmin ? "inline-block" : "none";
+    document.getElementById("btnNavAdmin").style.display = isAdmin ? "inline-flex" : "none";
 
     unsubProfile = onSnapshot(doc(db, "topatudo_usuarios", user.uid), (snap) => {
       userProfile = snap.exists()
@@ -419,7 +419,7 @@ onSnapshot(query(collection(db, "topatudo_avaliacoes"), orderBy("createdAt", "de
   renderFeed();
 });
 
-// ================= CADASTRO DE PROPRIEDADES / FAZENDAS NO PERFIL =================
+// ================= CADASTRO DE PROPRIEDADES / FAZENDAS =================
 document.getElementById("btnSaveProperty").addEventListener("click", async () => {
   if (!currentUser || !userProfile) return;
   const district = document.getElementById("propDistrict").value;
@@ -449,7 +449,7 @@ document.getElementById("btnSaveProperty").addEventListener("click", async () =>
   document.getElementById("propName").value = "";
   document.getElementById("propFamilyRef").value = "";
   document.getElementById("propMapsLink").value = "";
-  showToast("Propriedade cadastrada no seu perfil!");
+  showToast("Propriedade salva no seu perfil!");
 });
 
 function renderMyProperties() {
@@ -457,19 +457,19 @@ function renderMyProperties() {
   const props = userProfile?.properties || [];
 
   if (props.length === 0) {
-    listEl.innerHTML = '<div class="empty-box">Nenhuma propriedade cadastrada ainda. Cadastre acima para anunciar.</div>';
+    listEl.innerHTML = '<div class="empty-state">Nenhuma propriedade cadastrada ainda. Adicione acima para anunciar.</div>';
     return;
   }
 
   listEl.innerHTML = props.map(p => `
-    <div class="list-row">
+    <div class="data-row">
       <div>
         <strong style="font-size:0.9rem;">${p.name}</strong>
-        <div style="font-size:0.78rem; color:var(--muted);">
+        <div style="font-size:0.78rem; color:var(--text-secondary);">
           Distrito: <strong>${p.district}</strong> • Ref: ${p.familyRef}
         </div>
       </div>
-      <button type="button" class="btn-danger-outline" style="padding:5px 9px; font-size:0.76rem;" data-del-prop="${p.id}">Remover</button>
+      <button type="button" class="btn btn-danger-soft btn-sm" data-del-prop="${p.id}">Remover</button>
     </div>
   `).join("");
 
@@ -492,13 +492,13 @@ function openPostAdFlow() {
   const props = userProfile?.properties || [];
   if (props.length === 0) {
     switchView("account");
-    showToast("Cadastre primeiro sua fazenda, sítio ou local de referência.");
+    showToast("Cadastre primeiro sua fazenda, sítio ou ponto de referência.");
     return;
   }
 
   const sel = document.getElementById("adPropertySelect");
   sel.innerHTML = props.map(p => `
-    <option value="${p.id}">${p.name} (${p.district} • ${p.familyRef})</option>
+    <option value="${p.id}">${p.name} — ${p.district} (${p.familyRef})</option>
   `).join("");
 
   compressedPhotosBuffer = [];
@@ -526,7 +526,7 @@ document.getElementById("adPhotosInput").addEventListener("change", async (e) =>
   const files = Array.from(e.target.files || []).slice(0, 3);
   compressedPhotosBuffer = [];
   const preview = document.getElementById("adPhotosPreview");
-  preview.innerHTML = "<span style='font-size:0.78rem; color:var(--muted);'>Comprimindo imagens...</span>";
+  preview.innerHTML = "<span style='font-size:0.78rem; color:var(--text-muted);'>Otimizando fotos...</span>";
 
   for (const f of files) {
     const dataUrl = await compressImageFile(f);
@@ -582,7 +582,7 @@ document.getElementById("btnPublishAd").addEventListener("click", async () => {
   document.getElementById("adPriceValue").value = "";
   document.getElementById("adDescription").value = "";
   document.getElementById("postAdModal").classList.remove("open");
-  showToast("Anúncio publicado na vitrine!");
+  showToast("Anúncio publicado com sucesso!");
 });
 
 // ================= VITRINE, FILTROS & DETALHES =================
@@ -605,16 +605,20 @@ function updatePropertySubfilterOptions() {
     : activeAds;
 
   const uniqueProps = [...new Set(scopedAds.map(a => a.propertyName).filter(Boolean))].sort();
-  propSelect.innerHTML = `<option value="">Todas as fazendas/comunidades</option>` +
+  propSelect.innerHTML = `<option value="">Todas as propriedades</option>` +
     uniqueProps.map(p => `<option value="${p}">${p}</option>`).join("");
 
   if (uniqueProps.includes(prevVal)) propSelect.value = prevVal;
 }
 
 function buildAdCardHtml(ad) {
-  const cover = Array.isArray(ad.photos) && ad.photos.length > 0
-    ? `<img src="${ad.photos[0]}" alt="${ad.title}" />`
-    : `<div class="ad-no-photo">Sem foto anexada</div>`;
+  const photos = Array.isArray(ad.photos) ? ad.photos : [];
+  const cover = photos.length > 0
+    ? `<img src="${photos[0]}" alt="${ad.title}" loading="lazy" />`
+    : `<div class="media-placeholder">
+         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+         <span>Sem foto</span>
+       </div>`;
 
   const ownerDoc = allUsersMap[ad.ownerUid];
   const isVerified = Boolean(ownerDoc?.verified);
@@ -626,35 +630,41 @@ function buildAdCardHtml(ad) {
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg)}`;
 
   return `
-    <article class="ad-card ${ad.vip ? "is-vip" : ""}">
-      <div class="ad-thumb-wrap" data-open-ad="${ad.id}">
+    <article class="listing-card ${ad.vip ? "is-vip" : ""}">
+      <div class="listing-media" data-open-ad="${ad.id}">
         ${cover}
-        ${ad.vip ? `<span class="ad-vip-tag">⭐ DESTAQUE</span>` : ""}
-        <span class="ad-cat-pill">${ad.category}</span>
+        ${ad.vip ? `<span class="badge-vip">★ DESTAQUE</span>` : ""}
+        ${photos.length > 1 ? `<span class="badge-photo-count">${photos.length} fotos</span>` : ""}
+        <span class="badge-cat">${ad.category}</span>
       </div>
-      <div class="ad-body">
+      <div class="listing-body">
         <div>
           <div class="ad-price">${ad.priceDisplay}</div>
-          <div class="ad-title" data-open-ad="${ad.id}">${ad.title}</div>
-          <div class="ad-location-box">
-            <strong>📍 ${ad.propertyName} • ${ad.district}</strong>
-            <span>Ref: ${ad.familyRef}</span>
+          <h3 class="listing-title" data-open-ad="${ad.id}">${ad.title}</h3>
+          <div class="property-tag">
+            <span class="property-tag-main">${ad.propertyName} • ${ad.district}</span>
+            <span class="property-tag-ref">Ref: ${ad.familyRef}</span>
           </div>
         </div>
         <div>
-          <div class="ad-meta-row">
-            <span>
-              <strong>${ad.ownerName}</strong>
-              ${isVerified ? `<span class="verified-badge">✓ Verificado</span>` : ""}
-              ${ratingInfo ? `<span style="color:#d97706; font-weight:700;">★ ${ratingInfo.avg}</span>` : ""}
+          <div class="seller-strip">
+            <span class="seller-name-wrap">
+              <strong style="color:var(--text-secondary);">${ad.ownerName}</strong>
+              ${isVerified ? `<span class="verified-seal">✓ Verificado</span>` : ""}
+              ${ratingInfo ? `<span style="color:var(--amber-800); font-weight:700;">★ ${ratingInfo.avg}</span>` : ""}
             </span>
             <span>${timeAgo(ad.createdAt)}</span>
           </div>
-          <div class="ad-card-actions">
+          <div class="card-cta-row">
             <a href="${waUrl}" target="_blank" rel="noopener" style="text-decoration:none;">
-              <button type="button" class="btn-ad-zap">Chamar no WhatsApp</button>
+              <button type="button" class="btn-zap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>WhatsApp</span>
+              </button>
             </a>
-            <button type="button" class="btn-ad-share" data-share-ad="${ad.id}" title="Copiar texto para grupo de WhatsApp">Compartilhar</button>
+            <button type="button" class="btn-share-icon" data-share-ad="${ad.id}" title="Compartilhar anúncio" aria-label="Compartilhar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -669,7 +679,7 @@ function renderFeed() {
   const prop = document.getElementById("filterProperty").value;
   const now = Date.now();
 
-  document.querySelectorAll(".qcat-pill").forEach(btn => {
+  document.querySelectorAll(".cat-chip").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.qcat === cat);
   });
 
@@ -686,7 +696,7 @@ function renderFeed() {
     return true;
   });
 
-  document.getElementById("adsCountLabel").textContent = `${visibleAds.length} anúncio${visibleAds.length === 1 ? "" : "s"} ativo${visibleAds.length === 1 ? "" : "s"} na região`;
+  document.getElementById("adsCountLabel").textContent = `${visibleAds.length} anúncio${visibleAds.length === 1 ? "" : "s"} disponível${visibleAds.length === 1 ? "" : "is"}`;
 
   const vipAds = visibleAds.filter(a => a.vip);
   const regularAds = visibleAds.filter(a => !a.vip);
@@ -705,19 +715,26 @@ function renderFeed() {
   regGrid.classList.toggle("compact-list", isCompactLayout);
   regGrid.innerHTML = regularAds.length > 0
     ? regularAds.map(buildAdCardHtml).join("")
-    : '<div class="empty-box" style="grid-column:1/-1;">Nenhum anúncio encontrado com esses filtros. Seja o primeiro a anunciar!</div>';
+    : '<div class="empty-state" style="grid-column:1/-1;">Nenhum anúncio encontrado para esses filtros. Publique o primeiro agora mesmo.</div>';
 
   document.querySelectorAll("[data-open-ad]").forEach(el => {
     el.addEventListener("click", () => openAdDetail(el.dataset.openAd));
   });
 
   document.querySelectorAll("[data-share-ad]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const ad = allAds.find(a => a.id === btn.dataset.shareAd);
       if (!ad) return;
-      const shareText = `📢 *${ad.title}* — *${ad.priceDisplay}*\n📍 ${ad.propertyName} (${ad.district} • Ref: ${ad.familyRef})\n👤 Produtor: ${ad.ownerName}\n👉 Veja no *${portalConfig.portalName}*: ${window.location.origin}`;
+      const shareText = `*${ad.title}* — *${ad.priceDisplay}*\nLocal: ${ad.propertyName} (${ad.district} • Ref: ${ad.familyRef})\nProdutor: ${ad.ownerName}\nVeja no ${portalConfig.portalName}: ${window.location.origin}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: ad.title, text: shareText, url: window.location.origin });
+          return;
+        } catch (_) {}
+      }
       navigator.clipboard.writeText(shareText).then(() => {
-        showToast("Resumo copiado! Cole nos grupos de WhatsApp da região.");
+        showToast("Resumo copiado! Cole nos grupos de WhatsApp.");
       });
     });
   });
@@ -731,10 +748,23 @@ function openAdDetail(adId) {
   const isVerified = Boolean(ownerDoc?.verified);
   const sellerReviews = allSellerRatings.filter(r => r.sellerUid === ad.ownerUid);
   const ratingInfo = getSellerRatingSummary(ad.ownerUid);
+  const photos = Array.isArray(ad.photos) ? ad.photos : [];
 
   document.getElementById("detailCategoryBadge").textContent = ad.category;
-  const photosHtml = (ad.photos || []).length > 0
-    ? `<div style="display:grid; gap:8px; margin-bottom:12px;">${ad.photos.map(src => `<img src="${src}" style="width:100%; border-radius:10px; max-height:320px; object-fit:cover;" />`).join("")}</div>`
+
+  const galleryHtml = photos.length > 0
+    ? `<div class="gallery-stage">
+         <img id="detailMainPhoto" class="gallery-main-img" src="${photos[0]}" alt="${ad.title}" />
+         ${photos.length > 1
+           ? `<div class="gallery-thumbs">
+                ${photos.map((src, idx) => `
+                  <button type="button" class="gallery-thumb-btn ${idx === 0 ? "active" : ""}" data-thumb-src="${src}">
+                    <img src="${src}" alt="Miniatura ${idx + 1}" />
+                  </button>
+                `).join("")}
+              </div>`
+           : ""}
+       </div>`
     : "";
 
   const zapDigits = cleanDigits(ad.ownerWhatsapp);
@@ -742,49 +772,62 @@ function openAdDetail(adId) {
   const waMsg = `Olá ${ad.ownerName}! Vi seu anúncio *"${ad.title}"* (${ad.propertyName} - ${ad.district}) no ${portalConfig.portalName}.`;
 
   const reviewsHtml = sellerReviews.length === 0
-    ? `<div style="font-size:0.78rem; color:var(--muted);">Nenhuma avaliação registrada para este produtor ainda.</div>`
+    ? `<div style="font-size:0.8rem; color:var(--text-muted);">Ainda não há avaliações registradas para este produtor.</div>`
     : sellerReviews.slice(0, 4).map(r => `
-        <div style="border-top:1px solid var(--border); padding:6px 0; font-size:0.8rem;">
-          <span style="color:#d97706;">${renderStars(r.stars)}</span> <strong>${r.buyerName}</strong>: "${r.comment}"
+        <div style="border-top:1px solid var(--border-hairline); padding:7px 0; font-size:0.82rem;">
+          <span style="color:var(--amber-500);">${renderStars(r.stars)}</span> <strong>${r.buyerName}</strong>: "${r.comment}"
         </div>
       `).join("");
 
   document.getElementById("detailContent").innerHTML = `
-    ${photosHtml}
-    <div style="font-size:1.3rem; font-weight:800; color:var(--primary); margin-bottom:4px;">${ad.priceDisplay}</div>
-    <h3 style="font-size:1.1rem; margin-bottom:10px;">${ad.title}</h3>
-    <div class="ad-location-box" style="font-size:0.84rem; padding:10px;">
-      <strong>📍 Propriedade: ${ad.propertyName} — Distrito de ${ad.district}</strong>
-      <span>Referência / Família: ${ad.familyRef}</span><br/>
-      <span>Produtor: <strong>${ad.ownerName}</strong> ${isVerified ? `<span class="verified-badge">✓ Verificado da Região</span>` : ""} • ${timeAgo(ad.createdAt)}</span>
-      ${ad.mapsLink ? `<div style="margin-top:6px;"><a href="${ad.mapsLink}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">Abrir localização no Google Maps →</a></div>` : ""}
+    ${galleryHtml}
+    <div class="ad-price" style="font-size:1.45rem; margin-bottom:4px;">${ad.priceDisplay}</div>
+    <h3 style="font-size:1.18rem; margin-bottom:12px;">${ad.title}</h3>
+
+    <div class="property-tag" style="padding:12px 14px; margin-bottom:14px;">
+      <span class="property-tag-main" style="font-size:0.86rem;">Propriedade: ${ad.propertyName} — Distrito de ${ad.district}</span>
+      <span class="property-tag-ref" style="font-size:0.82rem;">Referência / Família: ${ad.familyRef}</span>
+      <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:6px;">
+        Produtor: <strong>${ad.ownerName}</strong> ${isVerified ? `<span class="verified-seal">✓ Verificado</span>` : ""} • Publicado ${timeAgo(ad.createdAt)}
+      </div>
+      ${ad.mapsLink ? `<div style="margin-top:8px;"><a href="${ad.mapsLink}" target="_blank" rel="noopener" style="color:var(--forest-800); font-weight:700; font-size:0.82rem;">Abrir localização no Google Maps →</a></div>` : ""}
     </div>
-    <p style="font-size:0.9rem; color:#374151; white-space:pre-line; margin:12px 0;">${ad.description || "Sem descrição adicional."}</p>
-    <a href="https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" style="text-decoration:none; display:block; margin-bottom:14px;">
-      <button type="button" class="btn-primary" style="background:var(--whatsapp);">Conversar no WhatsApp com ${ad.ownerName}</button>
+
+    <p style="font-size:0.92rem; color:var(--text-secondary); white-space:pre-line; margin-bottom:16px;">${ad.description || "Sem descrição adicional."}</p>
+
+    <a href="https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" style="text-decoration:none; display:block; margin-bottom:18px;">
+      <button type="button" class="btn-zap" style="padding:12px; font-size:0.92rem;">Conversar no WhatsApp com ${ad.ownerName}</button>
     </a>
 
-    <div style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px;">
-      <div style="font-weight:800; font-size:0.86rem; margin-bottom:6px;">
-        Reputação de ${ad.ownerName} ${ratingInfo ? `(★ ${ratingInfo.avg} em ${ratingInfo.count} avaliações)` : ""}
+    <div style="background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:14px; padding:14px;">
+      <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px;">
+        Reputação de ${ad.ownerName} ${ratingInfo ? `(★ ${ratingInfo.avg} • ${ratingInfo.count} avaliações)` : ""}
       </div>
       ${reviewsHtml}
-      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #d1d5db;">
-        <div style="font-size:0.78rem; font-weight:700; margin-bottom:4px;">Negociou com este produtor? Deixe sua nota:</div>
-        <div class="grid-2" style="margin-bottom:6px;">
-          <select id="sellerRateStars" style="padding:6px; font-size:0.8rem;">
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-hairline);">
+        <div style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px;">Negociou com este produtor? Deixe sua avaliação:</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="sellerRateStars" style="padding:8px; font-size:0.82rem;">
             <option value="5">★★★★★ (5 - Excelente)</option>
             <option value="4">★★★★☆ (4 - Muito bom)</option>
             <option value="3">★★★☆☆ (3 - Regular)</option>
             <option value="2">★★☆☆☆ (2 - Ruim)</option>
             <option value="1">★☆☆☆☆ (1 - Péssimo)</option>
           </select>
-          <input type="text" id="sellerRateComment" placeholder="Ex: Gado sadio, entrega no horário..." style="padding:6px; font-size:0.8rem;" />
+          <input type="text" id="sellerRateComment" placeholder="Ex: Gado sadio, combinado cumprido..." style="padding:8px; font-size:0.82rem;" />
         </div>
-        <button type="button" class="btn-secondary" style="width:100%; font-size:0.78rem; padding:6px;" id="btnSendSellerRating">Registrar Avaliação</button>
+        <button type="button" class="btn btn-outline btn-block btn-sm" id="btnSendSellerRating">Enviar Avaliação</button>
       </div>
     </div>
   `;
+
+  document.querySelectorAll(".gallery-thumb-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("detailMainPhoto").src = btn.dataset.thumbSrc;
+      document.querySelectorAll(".gallery-thumb-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
 
   document.getElementById("btnSendSellerRating").addEventListener("click", async () => {
     if (!currentUser) {
@@ -815,7 +858,7 @@ function openAdDetail(adId) {
 
 document.getElementById("btnCloseDetailModal").addEventListener("click", () => document.getElementById("adDetailModal").classList.remove("open"));
 
-document.querySelectorAll(".qcat-pill").forEach(btn => {
+document.querySelectorAll(".cat-chip").forEach(btn => {
   btn.addEventListener("click", () => {
     document.getElementById("filterCategory").value = btn.dataset.qcat;
     renderFeed();
@@ -824,7 +867,7 @@ document.querySelectorAll(".qcat-pill").forEach(btn => {
 
 document.getElementById("btnToggleLayout").addEventListener("click", (e) => {
   isCompactLayout = !isCompactLayout;
-  e.target.textContent = isCompactLayout ? "Modo Grade (Cards)" : "Modo Lista Compacta";
+  e.target.textContent = isCompactLayout ? "Grade de Cards" : "Lista Compacta";
   renderFeed();
 });
 
@@ -846,7 +889,7 @@ document.getElementById("btnClearFilters").addEventListener("click", () => {
 
 document.getElementById("btnWantVip").addEventListener("click", () => {
   const zap = cleanDigits(portalConfig.whatsapp) || DEFAULT_PORTAL_CONFIG.whatsapp;
-  const msg = `Olá! Gostaria de colocar meu anúncio em Destaque VIP (${portalConfig.vipPriceText}) no ${portalConfig.portalName}.`;
+  const msg = `Olá! Quero colocar meu anúncio em Destaque VIP (${portalConfig.vipPriceText}) no ${portalConfig.portalName}.`;
   window.open(`https://wa.me/${zap}?text=${encodeURIComponent(msg)}`, "_blank");
 });
 
@@ -857,26 +900,26 @@ function renderMyAds() {
 
   const mine = allAds.filter(a => a.ownerUid === currentUser.uid);
   if (mine.length === 0) {
-    listEl.innerHTML = '<div class="empty-box">Você ainda não publicou nenhum anúncio.</div>';
+    listEl.innerHTML = '<div class="empty-state">Você ainda não publicou nenhum anúncio.</div>';
     return;
   }
 
   listEl.innerHTML = mine.map(ad => {
     const isSold = ad.status === "sold";
     return `
-      <div class="list-row">
+      <div class="data-row">
         <div style="flex:1; min-width:200px;">
           <strong style="font-size:0.92rem;">${ad.title}</strong>
-          <div style="font-size:0.78rem; color:var(--muted);">
+          <div style="font-size:0.78rem; color:var(--text-secondary);">
             ${ad.priceDisplay} • ${ad.propertyName} (${ad.district}) •
-            <strong style="color:${isSold ? "#dc2626" : "#15803d"};">${isSold ? "VENDIDO / ENCERRADO" : "NO AR"}</strong>
+            <strong style="color:${isSold ? "var(--danger)" : "var(--forest-800)"};">${isSold ? "VENDIDO" : "NO AR"}</strong>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           ${!isSold
-            ? `<button type="button" class="btn-secondary" style="font-size:0.76rem; padding:5px 9px;" data-sold-ad="${ad.id}">Marcar Vendido</button>`
-            : `<button type="button" class="btn-secondary" style="font-size:0.76rem; padding:5px 9px;" data-reopen-ad="${ad.id}">Reativar</button>`}
-          <button type="button" class="btn-danger-outline" style="font-size:0.76rem; padding:5px 9px;" data-del-ad="${ad.id}">Excluir</button>
+            ? `<button type="button" class="btn btn-outline btn-sm" data-sold-ad="${ad.id}">Marcar Vendido</button>`
+            : `<button type="button" class="btn btn-outline btn-sm" data-reopen-ad="${ad.id}">Reativar</button>`}
+          <button type="button" class="btn btn-danger-soft btn-sm" data-del-ad="${ad.id}">Excluir</button>
         </div>
       </div>
     `;
@@ -915,19 +958,19 @@ function renderAdminUsers(users) {
   if (!isAdmin || !listEl) return;
 
   if (users.length === 0) {
-    listEl.innerHTML = '<div class="empty-box">Nenhum produtor cadastrado ainda.</div>';
+    listEl.innerHTML = '<div class="empty-state">Nenhum produtor cadastrado ainda.</div>';
     return;
   }
 
   listEl.innerHTML = users.map(u => `
-    <div class="list-row">
+    <div class="data-row">
       <div>
-        <strong style="font-size:0.9rem;">${u.name || "Produtor"} ${u.verified ? `<span class="verified-badge">✓ Verificado</span>` : ""}</strong>
-        <div style="font-size:0.76rem; color:var(--muted);">
+        <strong style="font-size:0.9rem;">${u.name || "Produtor"} ${u.verified ? `<span class="verified-seal">✓ Verificado</span>` : ""}</strong>
+        <div style="font-size:0.78rem; color:var(--text-secondary);">
           ${u.email} • WhatsApp: ${u.whatsapp || "-"} • ${(u.properties || []).length} propriedade(s)
         </div>
       </div>
-      <button type="button" class="btn-secondary" style="background:${u.verified ? "#dbeafe" : "#e5e7eb"}; font-size:0.76rem; padding:5px 9px;" data-toggle-ver="${u.id}" data-is-ver="${Boolean(u.verified)}">
+      <button type="button" class="btn btn-outline btn-sm" style="background:${u.verified ? "var(--forest-100)" : "#ffffff"};" data-toggle-ver="${u.id}" data-is-ver="${Boolean(u.verified)}">
         ${u.verified ? "Remover Selo" : "✓ Dar Selo Verificado"}
       </button>
     </div>
@@ -947,23 +990,23 @@ function renderAdminAds() {
   if (!isAdmin || !listEl) return;
 
   if (allAds.length === 0) {
-    listEl.innerHTML = '<div class="empty-box">Nenhum anúncio publicado no portal ainda.</div>';
+    listEl.innerHTML = '<div class="empty-state">Nenhum anúncio publicado ainda.</div>';
     return;
   }
 
   listEl.innerHTML = allAds.map(ad => `
-    <div class="list-row">
+    <div class="data-row">
       <div style="flex:1; min-width:210px;">
-        <strong style="font-size:0.9rem;">${ad.title} ${ad.vip ? "⭐" : ""}</strong>
-        <div style="font-size:0.76rem; color:var(--muted);">
+        <strong style="font-size:0.9rem;">${ad.title} ${ad.vip ? "★" : ""}</strong>
+        <div style="font-size:0.78rem; color:var(--text-secondary);">
           ${ad.ownerName} • ${ad.propertyName} (${ad.district}) • ${ad.priceDisplay}
         </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn-secondary" style="background:${ad.vip ? "#fef3c7" : "#e5e7eb"}; font-size:0.76rem; padding:5px 9px;" data-toggle-vip="${ad.id}" data-is-vip="${Boolean(ad.vip)}">
-          ${ad.vip ? "Remover VIP" : "⭐ Destacar VIP"}
+        <button type="button" class="btn btn-outline btn-sm" style="background:${ad.vip ? "var(--amber-100)" : "#ffffff"};" data-toggle-vip="${ad.id}" data-is-vip="${Boolean(ad.vip)}">
+          ${ad.vip ? "Remover VIP" : "★ Destacar VIP"}
         </button>
-        <button type="button" class="btn-danger-outline" style="font-size:0.76rem; padding:5px 9px;" data-adm-del="${ad.id}">Remover</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" data-adm-del="${ad.id}">Remover</button>
       </div>
     </div>
   `).join("");
@@ -972,7 +1015,7 @@ function renderAdminAds() {
     b.addEventListener("click", async () => {
       const currentlyVip = b.dataset.isVip === "true";
       await updateDoc(doc(db, "topatudo_anuncios", b.dataset.toggleVip), { vip: !currentlyVip });
-      showToast(!currentlyVip ? "Anúncio colocado em Destaque VIP!" : "Destaque VIP removido.");
+      showToast(!currentlyVip ? "Anúncio promovido a Destaque VIP!" : "Destaque VIP removido.");
     });
   });
 
