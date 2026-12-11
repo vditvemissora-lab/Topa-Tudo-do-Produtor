@@ -26,7 +26,7 @@
     <div class="container market-ribbon-inner">
       <div class="market-live-tag">
         <span class="pulse-dot"></span>
-        <span>COTAÇÕES DO DIA</span>
+        <span>COTAÇÕES MG</span>
       </div>
       <div class="market-scroller" id="quotesTickerList"></div>
     </div>
@@ -44,7 +44,7 @@
         </span>
         <span class="brand-text-group">
           <span class="brand-title" id="portalBrandName">Topa-Tudo do Produtor</span>
-          <span class="brand-region" id="portalRegionPill">Mariana &amp; Distritos</span>
+          <span class="brand-region" id="portalRegionPill">Mariana &amp; Região • MG</span>
         </span>
       </button>
 
@@ -77,7 +77,7 @@
       <div class="hero-content">
         <span class="hero-eyebrow">BALCÃO DIGITAL DO CAMPO</span>
         <h1 class="hero-heading" id="portalHeroTitle">Negócios Direto do Campo &amp; Comércio Regional</h1>
-        <p class="hero-lead" id="portalHeroSubtitle">Gado, queijo artesanal, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.</p>
+        <p class="hero-lead" id="portalHeroSubtitle">Gado, bezerros, suínos, aves, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.</p>
       </div>
       <div class="hero-action-col">
         <button type="button" class="btn btn-amber btn-lg" id="btnHeroPost">
@@ -107,7 +107,7 @@
           <label for="filterSearch">O que você procura?</label>
           <div class="input-with-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="filterSearch" placeholder="Bezerro, queijo, roçadeira, frete, nome da família..." />
+            <input type="text" id="filterSearch" placeholder="Bezerro, porco, frango, roçadeira, frete, nome da família..." />
           </div>
         </div>
 
@@ -230,7 +230,7 @@
       <div>
         <span class="eyebrow-tag">ADMINISTRAÇÃO WHITE-LABEL</span>
         <h2>Configurações do Portal</h2>
-        <p class="subpage-desc">Gerencie cotações do dia, distritos atendidos, selos de verificação e destaques VIP.</p>
+        <p class="subpage-desc">Gerencie cotações de MG, distritos atendidos, selos de verificação e destaques VIP.</p>
       </div>
       <div class="admin-top-controls">
         <span id="adminDirtyBadge" class="status-pill">✓ Tudo salvo</span>
@@ -239,32 +239,70 @@
     </div>
 
     <div class="surface-card">
-      <h3 class="surface-title">Cotações de Referência da Região</h3>
-      <p class="surface-hint">Valores exibidos na barra superior para consulta rápida dos produtores.</p>
-      <div class="grid-3">
+      <h3 class="surface-title">Cotações de Referência — MG (Mariana &amp; Região)</h3>
+      <p class="surface-hint">O sistema sincroniza automaticamente em tempo real e você também pode ajustar qualquer valor abaixo (+ para verde subindo, - para vermelho caindo).</p>
+      <div class="grid-2">
         <div class="field-box">
-          <label for="admQuoteBoi">Arroba Boi Gordo</label>
-          <input type="text" id="admQuoteBoi" class="adm-field" placeholder="R$ 315,00/@" />
+          <label for="admQuoteBoi">Arroba Boi Gordo (MG)</label>
+          <input type="text" id="admQuoteBoi" class="adm-field" placeholder="R$ 389,00/@" />
         </div>
         <div class="field-box">
-          <label for="admQuoteLeite">Litro do Leite</label>
-          <input type="text" id="admQuoteLeite" class="adm-field" placeholder="R$ 2,65/L" />
+          <label for="admTrendBoi">Variação Boi Gordo</label>
+          <input type="text" id="admTrendBoi" class="adm-field" placeholder="+1,04%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuoteBezerro">Bezerro Desmama/Ano (MG)</label>
+          <input type="text" id="admQuoteBezerro" class="adm-field" placeholder="R$ 3.689,00" />
         </div>
         <div class="field-box">
-          <label for="admQuoteMilho">Saca Milho (60kg)</label>
-          <input type="text" id="admQuoteMilho" class="adm-field" placeholder="R$ 68,00/sc" />
+          <label for="admTrendBezerro">Variação Bezerro</label>
+          <input type="text" id="admTrendBezerro" class="adm-field" placeholder="+0,85%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuoteLeite">Litro do Leite (MG)</label>
+          <input type="text" id="admQuoteLeite" class="adm-field" placeholder="R$ 2,71/L" />
         </div>
         <div class="field-box">
-          <label for="admQuoteQueijo">Queijo Artesanal (un)</label>
-          <input type="text" id="admQuoteQueijo" class="adm-field" placeholder="R$ 28,00/un" />
+          <label for="admTrendLeite">Variação Leite</label>
+          <input type="text" id="admTrendLeite" class="adm-field" placeholder="-1,45%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuotePorco">Porco Vivo / Arroba (MG)</label>
+          <input type="text" id="admQuotePorco" class="adm-field" placeholder="R$ 5,80/kg (R$ 87/@)" />
         </div>
         <div class="field-box">
-          <label for="admQuoteSilagem">Silagem Milho (ton)</label>
-          <input type="text" id="admQuoteSilagem" class="adm-field" placeholder="R$ 380,00/t" />
+          <label for="admTrendPorco">Variação Porco</label>
+          <input type="text" id="admTrendPorco" class="adm-field" placeholder="+0,50%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuoteFrangoVivo">Frango Vivo (R$/kg — MG)</label>
+          <input type="text" id="admQuoteFrangoVivo" class="adm-field" placeholder="R$ 5,30/kg" />
         </div>
         <div class="field-box">
-          <label for="admQuoteExtra">Indicador Extra</label>
-          <input type="text" id="admQuoteExtra" class="adm-field" placeholder="Bezerro: R$ 1.850" />
+          <label for="admTrendFrangoVivo">Variação Frango Vivo</label>
+          <input type="text" id="admTrendFrangoVivo" class="adm-field" placeholder="-3,60%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuoteFrangoCong">Frango Congelado (R$/kg)</label>
+          <input type="text" id="admQuoteFrangoCong" class="adm-field" placeholder="R$ 8,21/kg" />
+        </div>
+        <div class="field-box">
+          <label for="admTrendFrangoCong">Variação Frango Congelado</label>
+          <input type="text" id="admTrendFrangoCong" class="adm-field" placeholder="-0,97%" />
+        </div>
+
+        <div class="field-box">
+          <label for="admQuoteGalinha">Galinha (R$/kg — MG)</label>
+          <input type="text" id="admQuoteGalinha" class="adm-field" placeholder="R$ 3,20/kg" />
+        </div>
+        <div class="field-box">
+          <label for="admTrendGalinha">Variação Galinha</label>
+          <input type="text" id="admTrendGalinha" class="adm-field" placeholder="0,00%" />
         </div>
       </div>
     </div>
