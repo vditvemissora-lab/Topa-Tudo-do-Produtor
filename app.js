@@ -13,23 +13,33 @@ const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 const DEFAULT_PORTAL_CONFIG = {
   portalName: "Topa-Tudo do Produtor",
-  regionLabel: "Mariana & Distritos",
+  regionLabel: "Mariana & Região • MG",
   heroTitle: "Negócios Direto do Campo & Comércio Regional",
-  heroSubtitle: "Gado, queijo artesanal, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.",
+  heroSubtitle: "Gado, bezerros, suínos, aves, silagem, ferramentas, fretes rurais e terras direto com quem tem raiz e palavra na região.",
   whatsapp: "5531999999999",
   vipPriceText: "R$ 15,00 por 7 dias em destaque no topo",
-  quoteBoi: "R$ 315,00/@",
-  quoteLeite: "R$ 2,65/L",
-  quoteMilho: "R$ 68,00/sc",
-  quoteQueijo: "R$ 28,00/un",
-  quoteSilagem: "R$ 380,00/t",
-  quoteExtra: "Bezerro: R$ 1.850",
+  quoteBoi: "R$ 389,00/@",
+  trendBoi: "+1,04%",
+  quoteBezerro: "R$ 3.689,00",
+  trendBezerro: "+0,85%",
+  quoteLeite: "R$ 2,71/L",
+  trendLeite: "-1,45%",
+  quotePorco: "R$ 5,80/kg (R$ 87/@)",
+  trendPorco: "+0,50%",
+  quoteFrangoVivo: "R$ 5,30/kg",
+  trendFrangoVivo: "-3,60%",
+  quoteFrangoCong: "R$ 8,21/kg",
+  trendFrangoCong: "-0,97%",
+  quoteGalinha: "R$ 3,20/kg",
+  trendGalinha: "0,00%",
+  quoteExtra: "",
+  trendExtra: "",
   districts: [
     "Vargem do Itacolomi",
     "Mainart",
-    "Sede / Centro",
     "Padre Viegas",
     "Cachoeira do Brumado",
+    "Sede / Centro",
     "Monsenhor Horta",
     "Furquim",
     "Bandeirantes",
@@ -71,9 +81,10 @@ let isCompactLayout = false;
 // ================= UTILITÁRIOS =================
 function showToast(msg) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2700);
+  setTimeout(() => el.classList.remove("show"), 2800);
 }
 
 function cleanDigits(str) {
@@ -125,7 +136,26 @@ function compressImageFile(file, maxWidth = 820, quality = 0.72) {
   });
 }
 
-// ================= CONFIGURAÇÃO WHITE-LABEL & COTAÇÕES =================
+// ================= COTAÇÕES COM INDICADOR ESTILO BOLSA =================
+function formatTrendBadge(rawTrend) {
+  const txt = (rawTrend || "").trim();
+  if (!txt) return "";
+  if (txt.startsWith("-")) {
+    return `<span class="quote-trend down">▼ ${txt}</span>`;
+  }
+  if (txt.startsWith("+")) {
+    return `<span class="quote-trend up">▲ ${txt}</span>`;
+  }
+  const num = parseFloat(txt.replace(",", "."));
+  if (!isNaN(num) && num < 0) {
+    return `<span class="quote-trend down">▼ ${txt}</span>`;
+  }
+  if (!isNaN(num) && num > 0) {
+    return `<span class="quote-trend up">▲ +${txt}</span>`;
+  }
+  return `<span class="quote-trend flat">• ${txt}</span>`;
+}
+
 function applyPortalConfig(cfg) {
   document.getElementById("portalBrandName").textContent = cfg.portalName || DEFAULT_PORTAL_CONFIG.portalName;
   document.getElementById("portalRegionPill").textContent = cfg.regionLabel || DEFAULT_PORTAL_CONFIG.regionLabel;
@@ -133,32 +163,41 @@ function applyPortalConfig(cfg) {
   document.getElementById("portalHeroSubtitle").textContent = cfg.heroSubtitle || DEFAULT_PORTAL_CONFIG.heroSubtitle;
 
   const quotes = [
-    cfg.quoteBoi ? `Boi Gordo: <strong>${cfg.quoteBoi}</strong>` : "",
-    cfg.quoteLeite ? `Leite: <strong>${cfg.quoteLeite}</strong>` : "",
-    cfg.quoteMilho ? `Milho: <strong>${cfg.quoteMilho}</strong>` : "",
-    cfg.quoteQueijo ? `Queijo: <strong>${cfg.quoteQueijo}</strong>` : "",
-    cfg.quoteSilagem ? `Silagem: <strong>${cfg.quoteSilagem}</strong>` : "",
-    cfg.quoteExtra ? `<strong>${cfg.quoteExtra}</strong>` : ""
+    cfg.quoteBoi ? `Boi Gordo (MG): <strong>${cfg.quoteBoi}</strong>${formatTrendBadge(cfg.trendBoi)}` : "",
+    cfg.quoteBezerro ? `Bezerro (MG): <strong>${cfg.quoteBezerro}</strong>${formatTrendBadge(cfg.trendBezerro)}` : "",
+    cfg.quoteLeite ? `Leite (MG): <strong>${cfg.quoteLeite}</strong>${formatTrendBadge(cfg.trendLeite)}` : "",
+    cfg.quotePorco ? `Porco (MG): <strong>${cfg.quotePorco}</strong>${formatTrendBadge(cfg.trendPorco)}` : "",
+    cfg.quoteFrangoVivo ? `Frango Vivo (MG): <strong>${cfg.quoteFrangoVivo}</strong>${formatTrendBadge(cfg.trendFrangoVivo)}` : "",
+    cfg.quoteFrangoCong ? `Frango Cong.: <strong>${cfg.quoteFrangoCong}</strong>${formatTrendBadge(cfg.trendFrangoCong)}` : "",
+    cfg.quoteGalinha ? `Galinha (MG): <strong>${cfg.quoteGalinha}</strong>${formatTrendBadge(cfg.trendGalinha)}` : "",
+    cfg.quoteExtra ? `<strong>${cfg.quoteExtra}</strong>${formatTrendBadge(cfg.trendExtra)}` : ""
   ].filter(Boolean);
 
   document.getElementById("quotesTickerList").innerHTML = quotes
     .map(q => `<span class="market-item">${q}</span>`)
     .join("");
 
-  const districts = Array.isArray(cfg.districts) && cfg.districts.length > 0
-    ? cfg.districts
-    : DEFAULT_PORTAL_CONFIG.districts;
+  let districts = DEFAULT_PORTAL_CONFIG.districts;
+  if (Array.isArray(cfg.districts)) {
+    const clean = cfg.districts.map(s => String(s).trim()).filter(Boolean);
+    if (clean.length > 0) districts = clean;
+  } else if (typeof cfg.districts === "string" && cfg.districts.trim()) {
+    const clean = cfg.districts.split(",").map(s => s.trim()).filter(Boolean);
+    if (clean.length > 0) districts = clean;
+  }
 
   const filterDist = document.getElementById("filterDistrict");
-  const currentFilterVal = filterDist.value;
-  filterDist.innerHTML = `<option value="">Todos os distritos</option>` +
-    districts.map(d => `<option value="${d}">${d}</option>`).join("");
-  if (districts.includes(currentFilterVal)) filterDist.value = currentFilterVal;
+  if (filterDist) {
+    const currentFilterVal = filterDist.value;
+    filterDist.innerHTML = `<option value="">Todos os distritos</option>` +
+      districts.map(d => `<option value="${d}">${d}</option>`).join("");
+    if (districts.includes(currentFilterVal)) filterDist.value = currentFilterVal;
+  }
 
-  const propDist = document.getElementById("propDistrict");
-  const currentPropDist = propDist.value;
-  propDist.innerHTML = districts.map(d => `<option value="${d}">${d}</option>`).join("");
-  if (districts.includes(currentPropDist)) propDist.value = currentPropDist;
+  const datalistEl = document.getElementById("districtsDatalist");
+  if (datalistEl) {
+    datalistEl.innerHTML = districts.map(d => `<option value="${d}"></option>`).join("");
+  }
 }
 
 function populateAdminFields(cfg) {
@@ -168,18 +207,96 @@ function populateAdminFields(cfg) {
   document.getElementById("admHeroSubtitle").value = cfg.heroSubtitle ?? DEFAULT_PORTAL_CONFIG.heroSubtitle;
   document.getElementById("admWhatsapp").value = cfg.whatsapp ?? DEFAULT_PORTAL_CONFIG.whatsapp;
   document.getElementById("admVipPriceText").value = cfg.vipPriceText ?? DEFAULT_PORTAL_CONFIG.vipPriceText;
+
   document.getElementById("admQuoteBoi").value = cfg.quoteBoi ?? DEFAULT_PORTAL_CONFIG.quoteBoi;
+  document.getElementById("admTrendBoi").value = cfg.trendBoi ?? DEFAULT_PORTAL_CONFIG.trendBoi;
+  document.getElementById("admQuoteBezerro").value = cfg.quoteBezerro ?? DEFAULT_PORTAL_CONFIG.quoteBezerro;
+  document.getElementById("admTrendBezerro").value = cfg.trendBezerro ?? DEFAULT_PORTAL_CONFIG.trendBezerro;
   document.getElementById("admQuoteLeite").value = cfg.quoteLeite ?? DEFAULT_PORTAL_CONFIG.quoteLeite;
-  document.getElementById("admQuoteMilho").value = cfg.quoteMilho ?? DEFAULT_PORTAL_CONFIG.quoteMilho;
-  document.getElementById("admQuoteQueijo").value = cfg.quoteQueijo ?? DEFAULT_PORTAL_CONFIG.quoteQueijo;
-  document.getElementById("admQuoteSilagem").value = cfg.quoteSilagem ?? DEFAULT_PORTAL_CONFIG.quoteSilagem;
-  document.getElementById("admQuoteExtra").value = cfg.quoteExtra ?? DEFAULT_PORTAL_CONFIG.quoteExtra;
+  document.getElementById("admTrendLeite").value = cfg.trendLeite ?? DEFAULT_PORTAL_CONFIG.trendLeite;
+  document.getElementById("admQuotePorco").value = cfg.quotePorco ?? DEFAULT_PORTAL_CONFIG.quotePorco;
+  document.getElementById("admTrendPorco").value = cfg.trendPorco ?? DEFAULT_PORTAL_CONFIG.trendPorco;
+  document.getElementById("admQuoteFrangoVivo").value = cfg.quoteFrangoVivo ?? DEFAULT_PORTAL_CONFIG.quoteFrangoVivo;
+  document.getElementById("admTrendFrangoVivo").value = cfg.trendFrangoVivo ?? DEFAULT_PORTAL_CONFIG.trendFrangoVivo;
+  document.getElementById("admQuoteFrangoCong").value = cfg.quoteFrangoCong ?? DEFAULT_PORTAL_CONFIG.quoteFrangoCong;
+  document.getElementById("admTrendFrangoCong").value = cfg.trendFrangoCong ?? DEFAULT_PORTAL_CONFIG.trendFrangoCong;
+  document.getElementById("admQuoteGalinha").value = cfg.quoteGalinha ?? DEFAULT_PORTAL_CONFIG.quoteGalinha;
+  document.getElementById("admTrendGalinha").value = cfg.trendGalinha ?? DEFAULT_PORTAL_CONFIG.trendGalinha;
+
   document.getElementById("admDistrictsList").value = (cfg.districts || DEFAULT_PORTAL_CONFIG.districts).join(", ");
   setAdminDirty(false);
 }
 
-// Preenche imediatamente na abertura da tela para nunca ficar vazio
+// Preenche imediatamente na abertura da página
 applyPortalConfig(portalConfig);
+
+// ================= SINCRONIZAÇÃO AUTOMÁTICA EM TEMPO REAL =================
+async function fetchLiveAgroQuotes() {
+  try {
+    const resDolar = await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");
+    const dataDolar = await resDolar.json();
+    const usd = dataDolar?.USDBRL;
+
+    const rssUrl = encodeURIComponent("https://www.noticiasagricolas.com.br/rss/cotacoes.xml");
+    const resAgro = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+    const dataAgro = await resAgro.json();
+
+    const liveUpdates = {};
+
+    if (usd && usd.bid) {
+      const pct = parseFloat(usd.pctChange || "0");
+      const sign = pct >= 0 ? "+" : "";
+      liveUpdates.quoteExtra = `Dólar Agro: R$ ${parseFloat(usd.bid).toFixed(2).replace(".", ",")}`;
+      liveUpdates.trendExtra = `${sign}${pct.toFixed(2).replace(".", ",")}%`;
+    }
+
+    if (dataAgro && Array.isArray(dataAgro.items)) {
+      for (const item of dataAgro.items) {
+        const title = (item.title || "").toLowerCase();
+        const desc = (item.description || "").replace(/<[^>]*>/g, " ");
+
+        const priceMatch = desc.match(/R\$\s?(\d{1,3}(?:\.\d{3})*,\d{2})/);
+        const pctMatch = desc.match(/([+-]?\d{1,2},\d{1,2}%)/);
+
+        if (title.includes("boi gordo") && priceMatch && !liveUpdates.quoteBoi) {
+          liveUpdates.quoteBoi = `R$ ${priceMatch[1]}/@`;
+          if (pctMatch) liveUpdates.trendBoi = pctMatch[1];
+        }
+        if ((title.includes("suíno") || title.includes("suino")) && priceMatch && !liveUpdates.quotePorco) {
+          const valKg = parseFloat(priceMatch[1].replace(".", "").replace(",", "."));
+          const arrobaEq = !isNaN(valKg) ? ` (R$ ${(valKg * 15).toFixed(0)}/@)` : "";
+          liveUpdates.quotePorco = `R$ ${priceMatch[1]}/kg${arrobaEq}`;
+          if (pctMatch) liveUpdates.trendPorco = pctMatch[1];
+        }
+        if (title.includes("frango") && priceMatch && !liveUpdates.quoteFrangoVivo) {
+          liveUpdates.quoteFrangoVivo = `R$ ${priceMatch[1]}/kg`;
+          if (pctMatch) liveUpdates.trendFrangoVivo = pctMatch[1];
+        }
+        if (title.includes("leite") && priceMatch && !liveUpdates.quoteLeite) {
+          liveUpdates.quoteLeite = `R$ ${priceMatch[1]}/L`;
+          if (pctMatch) liveUpdates.trendLeite = pctMatch[1];
+        }
+      }
+    }
+
+    if (Object.keys(liveUpdates).length > 0) {
+      portalConfig = { ...portalConfig, ...liveUpdates };
+      applyPortalConfig(portalConfig);
+
+      if (isAdmin) {
+        await setDoc(doc(db, "topatudo_config", "geral"), {
+          ...liveUpdates,
+          lastAutoSync: Date.now()
+        }, { merge: true });
+      }
+    }
+  } catch (_) {
+    // Mantém os valores de MG / últimos salvos caso a rede oscile
+  }
+}
+
+fetchLiveAgroQuotes();
+setInterval(fetchLiveAgroQuotes, 15 * 60 * 1000);
 
 function setAdminDirty(dirty) {
   temAlteracoesNaoSalvas = dirty;
@@ -204,26 +321,40 @@ async function saveAdminConfig() {
     whatsapp: cleanDigits(document.getElementById("admWhatsapp").value) || DEFAULT_PORTAL_CONFIG.whatsapp,
     vipPriceText: document.getElementById("admVipPriceText").value.trim() || DEFAULT_PORTAL_CONFIG.vipPriceText,
     quoteBoi: document.getElementById("admQuoteBoi").value.trim(),
+    trendBoi: document.getElementById("admTrendBoi").value.trim(),
+    quoteBezerro: document.getElementById("admQuoteBezerro").value.trim(),
+    trendBezerro: document.getElementById("admTrendBezerro").value.trim(),
     quoteLeite: document.getElementById("admQuoteLeite").value.trim(),
-    quoteMilho: document.getElementById("admQuoteMilho").value.trim(),
-    quoteQueijo: document.getElementById("admQuoteQueijo").value.trim(),
-    quoteSilagem: document.getElementById("admQuoteSilagem").value.trim(),
-    quoteExtra: document.getElementById("admQuoteExtra").value.trim(),
+    trendLeite: document.getElementById("admTrendLeite").value.trim(),
+    quotePorco: document.getElementById("admQuotePorco").value.trim(),
+    trendPorco: document.getElementById("admTrendPorco").value.trim(),
+    quoteFrangoVivo: document.getElementById("admQuoteFrangoVivo").value.trim(),
+    trendFrangoVivo: document.getElementById("admTrendFrangoVivo").value.trim(),
+    quoteFrangoCong: document.getElementById("admQuoteFrangoCong").value.trim(),
+    trendFrangoCong: document.getElementById("admTrendFrangoCong").value.trim(),
+    quoteGalinha: document.getElementById("admQuoteGalinha").value.trim(),
+    trendGalinha: document.getElementById("admTrendGalinha").value.trim(),
     districts: rawDistricts.length > 0 ? rawDistricts : DEFAULT_PORTAL_CONFIG.districts,
     updatedAt: Date.now()
   };
 
-  await setDoc(doc(db, "topatudo_config", "geral"), newCfg, { merge: true });
-  portalConfig = { ...newCfg };
-  setAdminDirty(false);
+  try {
+    await setDoc(doc(db, "topatudo_config", "geral"), newCfg, { merge: true });
+    portalConfig = { ...newCfg };
+    applyPortalConfig(portalConfig);
+    setAdminDirty(false);
 
-  const btn = document.getElementById("btnSaveAdminPortal");
-  btn.textContent = "✓ Configurações Salvas!";
-  btn.classList.add("saved-ok");
-  setTimeout(() => {
-    btn.textContent = "Salvar Configurações do Portal";
-    btn.classList.remove("saved-ok");
-  }, 2000);
+    const btn = document.getElementById("btnSaveAdminPortal");
+    btn.textContent = "✓ Configurações Salvas!";
+    btn.classList.add("saved-ok");
+    setTimeout(() => {
+      btn.textContent = "Salvar Configurações do Portal";
+      btn.classList.remove("saved-ok");
+    }, 2000);
+  } catch (err) {
+    console.error("Erro ao salvar config admin:", err);
+    showToast("Erro ao salvar: " + (err.code || err.message));
+  }
 }
 
 window.addEventListener("beforeunload", (e) => {
@@ -397,13 +528,20 @@ onAuthStateChanged(auth, (user) => {
     document.getElementById("userHeaderActions").style.display = "flex";
     document.getElementById("btnNavAdmin").style.display = isAdmin ? "inline-flex" : "none";
 
-    unsubProfile = onSnapshot(doc(db, "topatudo_usuarios", user.uid), (snap) => {
-      userProfile = snap.exists()
-        ? snap.data()
-        : { uid: user.uid, email: user.email, name: user.email.split("@")[0], whatsapp: "", verified: false, properties: [] };
-      renderMyProperties();
-      renderMyAds();
-    });
+    unsubProfile = onSnapshot(
+      doc(db, "topatudo_usuarios", user.uid),
+      (snap) => {
+        userProfile = snap.exists()
+          ? snap.data()
+          : { uid: user.uid, email: user.email, name: user.email.split("@")[0], whatsapp: "", verified: false, properties: [] };
+        renderMyProperties();
+        renderMyAds();
+      },
+      () => {
+        userProfile = { uid: user.uid, email: user.email, name: user.email.split("@")[0], whatsapp: "", verified: false, properties: [] };
+        renderMyProperties();
+      }
+    );
   } else {
     isAdmin = false;
     userProfile = null;
@@ -432,44 +570,76 @@ onSnapshot(query(collection(db, "topatudo_avaliacoes"), orderBy("createdAt", "de
 });
 
 // ================= CADASTRO SIMPLES DE LOCAL / REFERÊNCIA DE PARENTE =================
-document.getElementById("btnSaveProperty").addEventListener("click", async () => {
-  if (!currentUser || !userProfile) return;
-  const district = document.getElementById("propDistrict").value;
-  const familyRef = document.getElementById("propFamilyRef").value.trim();
+const btnSaveProp = document.getElementById("btnSaveProperty");
+if (btnSaveProp) {
+  btnSaveProp.addEventListener("click", async () => {
+    const activeUser = currentUser || auth.currentUser;
+    if (!activeUser) {
+      showToast("Faça login na sua conta antes de salvar um local.");
+      openAuthModal("login");
+      return;
+    }
 
-  if (!district) {
-    showToast("Selecione o distrito da região.");
-    return;
-  }
+    const districtInput = document.getElementById("propDistrict");
+    const familyRefInput = document.getElementById("propFamilyRef");
 
-  if (!familyRef) {
-    showToast("Informe a referência de parente ou nome do lugar.");
-    return;
-  }
+    const district = districtInput ? districtInput.value.trim() : "";
+    const familyRef = familyRefInput ? familyRefInput.value.trim() : "";
 
-  const newProp = {
-    id: "prop_" + Date.now(),
-    district,
-    familyRef
-  };
+    if (!district) {
+      showToast("Escolha ou digite o distrito da região.");
+      return;
+    }
 
-  try {
-    const updatedProps = [...(userProfile.properties || []), newProp];
-    await setDoc(doc(db, "topatudo_usuarios", currentUser.uid), {
-      ...userProfile,
-      properties: updatedProps
-    }, { merge: true });
+    if (!familyRef) {
+      showToast("Informe a referência de parente ou nome do lugar.");
+      return;
+    }
 
-    document.getElementById("propFamilyRef").value = "";
-    showToast("Local salvo no seu perfil!");
-  } catch (err) {
-    console.error("Erro ao salvar local:", err);
-    showToast("Erro de permissão no Firebase. Verifique as regras do Firestore.");
-  }
-});
+    const newProp = {
+      id: "prop_" + Date.now(),
+      district,
+      familyRef
+    };
+
+    btnSaveProp.disabled = true;
+    btnSaveProp.textContent = "Salvando...";
+
+    try {
+      const currentProps = Array.isArray(userProfile?.properties) ? userProfile.properties : [];
+      const updatedProps = [...currentProps, newProp];
+
+      const baseProfile = userProfile || {
+        uid: activeUser.uid,
+        email: activeUser.email || "",
+        name: activeUser.displayName || activeUser.email?.split("@")[0] || "Produtor"
+      };
+
+      await setDoc(doc(db, "topatudo_usuarios", activeUser.uid), {
+        ...baseProfile,
+        properties: updatedProps
+      }, { merge: true });
+
+      userProfile = { ...baseProfile, properties: updatedProps };
+
+      if (districtInput) districtInput.value = "";
+      if (familyRefInput) familyRefInput.value = "";
+      renderMyProperties();
+
+      showToast("Local salvo no seu perfil!");
+    } catch (err) {
+      console.error("Erro ao salvar local:", err);
+      showToast("Erro ao salvar: " + (err.code || err.message || "verifique as regras do Firebase"));
+    } finally {
+      btnSaveProp.disabled = false;
+      btnSaveProp.textContent = "Salvar Local no Perfil";
+    }
+  });
+}
 
 function renderMyProperties() {
   const listEl = document.getElementById("myPropertiesList");
+  if (!listEl) return;
   const props = userProfile?.properties || [];
 
   if (props.length === 0) {
@@ -500,7 +670,8 @@ function renderMyProperties() {
 
 // ================= PUBLICAR ANÚNCIO =================
 function openPostAdFlow() {
-  if (!currentUser) {
+  const activeUser = currentUser || auth.currentUser;
+  if (!activeUser) {
     openAuthModal("register", openPostAdFlow);
     return;
   }
@@ -508,7 +679,7 @@ function openPostAdFlow() {
   const props = userProfile?.properties || [];
   if (props.length === 0) {
     switchView("account");
-    showToast("Escolha primeiro o distrito e a referência de parente.");
+    showToast("Cadastre primeiro o distrito e a referência de parente.");
     return;
   }
 
@@ -553,7 +724,8 @@ document.getElementById("adPhotosInput").addEventListener("change", async (e) =>
 });
 
 document.getElementById("btnPublishAd").addEventListener("click", async () => {
-  if (!currentUser || !userProfile) return;
+  const activeUser = currentUser || auth.currentUser;
+  if (!activeUser || !userProfile) return;
 
   const propId = document.getElementById("adPropertySelect").value;
   const chosenProp = (userProfile.properties || []).find(p => p.id === propId);
@@ -575,28 +747,33 @@ document.getElementById("btnPublishAd").addEventListener("click", async () => {
       : "A combinar";
 
   const now = Date.now();
-  await addDoc(collection(db, "topatudo_anuncios"), {
-    ownerUid: currentUser.uid,
-    ownerName: userProfile.name || "Produtor",
-    ownerWhatsapp: userProfile.whatsapp || "",
-    district: chosenProp.district,
-    familyRef: chosenProp.familyRef || chosenProp.name || "",
-    category,
-    title,
-    priceDisplay,
-    description,
-    photos: compressedPhotosBuffer,
-    vip: false,
-    status: "active",
-    createdAt: now,
-    expiresAt: now + THIRTY_DAYS_MS
-  });
+  try {
+    await addDoc(collection(db, "topatudo_anuncios"), {
+      ownerUid: activeUser.uid,
+      ownerName: userProfile.name || "Produtor",
+      ownerWhatsapp: userProfile.whatsapp || "",
+      district: chosenProp.district,
+      familyRef: chosenProp.familyRef || chosenProp.name || "",
+      category,
+      title,
+      priceDisplay,
+      description,
+      photos: compressedPhotosBuffer,
+      vip: false,
+      status: "active",
+      createdAt: now,
+      expiresAt: now + THIRTY_DAYS_MS
+    });
 
-  document.getElementById("adTitle").value = "";
-  document.getElementById("adPriceValue").value = "";
-  document.getElementById("adDescription").value = "";
-  document.getElementById("postAdModal").classList.remove("open");
-  showToast("Anúncio publicado com sucesso!");
+    document.getElementById("adTitle").value = "";
+    document.getElementById("adPriceValue").value = "";
+    document.getElementById("adDescription").value = "";
+    document.getElementById("postAdModal").classList.remove("open");
+    showToast("Anúncio publicado com sucesso!");
+  } catch (err) {
+    console.error("Erro ao publicar anúncio:", err);
+    showToast("Erro ao publicar: " + (err.code || err.message));
+  }
 });
 
 // ================= VITRINE, FILTROS & DETALHES =================
