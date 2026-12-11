@@ -26,7 +26,7 @@
     <div class="container market-ribbon-inner">
       <div class="market-live-tag">
         <span class="pulse-dot"></span>
-        <span>COTAÇÕES MG</span>
+        <span>COTAÇÕES</span>
       </div>
       <div class="market-scroller" id="quotesTickerList"></div>
     </div>
@@ -230,7 +230,7 @@
       <div>
         <span class="eyebrow-tag">ADMINISTRAÇÃO WHITE-LABEL</span>
         <h2>Configurações do Portal</h2>
-        <p class="subpage-desc">Gerencie cotações de MG, distritos atendidos, selos de verificação e destaques VIP.</p>
+        <p class="subpage-desc">Gerencie cotações (Boi Gordo, Leite e Dólar), distritos atendidos, selos e destaques VIP.</p>
       </div>
       <div class="admin-top-controls">
         <span id="adminDirtyBadge" class="status-pill">✓ Tudo salvo</span>
@@ -239,8 +239,8 @@
     </div>
 
     <div class="surface-card">
-      <h3 class="surface-title">Cotações de Referência — MG (Mariana &amp; Região)</h3>
-      <p class="surface-hint">O sistema sincroniza automaticamente em tempo real e você também pode ajustar qualquer valor abaixo (+ para verde subindo, - para vermelho caindo).</p>
+      <h3 class="surface-title">Cotações de Referência — Boi Gordo, Leite &amp; Dólar</h3>
+      <p class="surface-hint">O dólar atualiza automaticamente em tempo real e você pode ajustar Boi Gordo e Leite de MG abaixo (+ verde subindo, - vermelho caindo).</p>
       <div class="grid-2">
         <div class="field-box">
           <label for="admQuoteBoi">Arroba Boi Gordo (MG)</label>
@@ -249,15 +249,6 @@
         <div class="field-box">
           <label for="admTrendBoi">Variação Boi Gordo</label>
           <input type="text" id="admTrendBoi" class="adm-field" placeholder="+1,04%" />
-        </div>
-
-        <div class="field-box">
-          <label for="admQuoteBezerro">Bezerro Desmama/Ano (MG)</label>
-          <input type="text" id="admQuoteBezerro" class="adm-field" placeholder="R$ 3.689,00" />
-        </div>
-        <div class="field-box">
-          <label for="admTrendBezerro">Variação Bezerro</label>
-          <input type="text" id="admTrendBezerro" class="adm-field" placeholder="+0,85%" />
         </div>
 
         <div class="field-box">
@@ -270,39 +261,12 @@
         </div>
 
         <div class="field-box">
-          <label for="admQuotePorco">Porco Vivo / Arroba (MG)</label>
-          <input type="text" id="admQuotePorco" class="adm-field" placeholder="R$ 5,80/kg (R$ 87/@)" />
+          <label for="admQuoteDolar">Dólar Comercial</label>
+          <input type="text" id="admQuoteDolar" class="adm-field" placeholder="R$ 5,74" />
         </div>
         <div class="field-box">
-          <label for="admTrendPorco">Variação Porco</label>
-          <input type="text" id="admTrendPorco" class="adm-field" placeholder="+0,50%" />
-        </div>
-
-        <div class="field-box">
-          <label for="admQuoteFrangoVivo">Frango Vivo (R$/kg — MG)</label>
-          <input type="text" id="admQuoteFrangoVivo" class="adm-field" placeholder="R$ 5,30/kg" />
-        </div>
-        <div class="field-box">
-          <label for="admTrendFrangoVivo">Variação Frango Vivo</label>
-          <input type="text" id="admTrendFrangoVivo" class="adm-field" placeholder="-3,60%" />
-        </div>
-
-        <div class="field-box">
-          <label for="admQuoteFrangoCong">Frango Congelado (R$/kg)</label>
-          <input type="text" id="admQuoteFrangoCong" class="adm-field" placeholder="R$ 8,21/kg" />
-        </div>
-        <div class="field-box">
-          <label for="admTrendFrangoCong">Variação Frango Congelado</label>
-          <input type="text" id="admTrendFrangoCong" class="adm-field" placeholder="-0,97%" />
-        </div>
-
-        <div class="field-box">
-          <label for="admQuoteGalinha">Galinha (R$/kg — MG)</label>
-          <input type="text" id="admQuoteGalinha" class="adm-field" placeholder="R$ 3,20/kg" />
-        </div>
-        <div class="field-box">
-          <label for="admTrendGalinha">Variação Galinha</label>
-          <input type="text" id="admTrendGalinha" class="adm-field" placeholder="0,00%" />
+          <label for="admTrendDolar">Variação Dólar</label>
+          <input type="text" id="admTrendDolar" class="adm-field" placeholder="-0,61%" />
         </div>
       </div>
     </div>
@@ -385,7 +349,7 @@
             <option value="Produtos da Roça & Queijos">Produtos da Roça &amp; Queijos</option>
             <option value="Silagem, Milho & Insumos">Silagem, Milho &amp; Insumos</option>
             <option value="Máquinas & Ferramentas">Máquinas &amp; Ferramentas</option>
-            <option value="Serviços Rurais & Frete">Serviços Rurais &amp; Frete</option>
+            <option value="Serviços Rurais & Frete">Serviços &amp; Frete</option>
             <option value="Veículos & Motos">Veículos &amp; Motos</option>
             <option value="Terrenos, Sítios & Imóveis">Terrenos, Sítios &amp; Imóveis</option>
             <option value="Geral / Topa-Tudo">Geral / Topa-Tudo</option>
