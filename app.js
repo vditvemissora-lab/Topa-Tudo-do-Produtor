@@ -20,20 +20,10 @@ const DEFAULT_PORTAL_CONFIG = {
   vipPriceText: "R$ 15,00 por 7 dias em destaque no topo",
   quoteBoi: "R$ 389,00/@",
   trendBoi: "+1,04%",
-  quoteBezerro: "R$ 3.689,00",
-  trendBezerro: "+0,85%",
   quoteLeite: "R$ 2,71/L",
   trendLeite: "-1,45%",
-  quotePorco: "R$ 5,80/kg (R$ 87/@)",
-  trendPorco: "+0,50%",
-  quoteFrangoVivo: "R$ 5,30/kg",
-  trendFrangoVivo: "-3,60%",
-  quoteFrangoCong: "R$ 8,21/kg",
-  trendFrangoCong: "-0,97%",
-  quoteGalinha: "R$ 3,20/kg",
-  trendGalinha: "0,00%",
-  quoteExtra: "",
-  trendExtra: "",
+  quoteDolar: "R$ 5,74",
+  trendDolar: "-0,61%",
   districts: [
     "Vargem do Itacolomi",
     "Mainart",
@@ -164,13 +154,8 @@ function applyPortalConfig(cfg) {
 
   const quotes = [
     cfg.quoteBoi ? `Boi Gordo (MG): <strong>${cfg.quoteBoi}</strong>${formatTrendBadge(cfg.trendBoi)}` : "",
-    cfg.quoteBezerro ? `Bezerro (MG): <strong>${cfg.quoteBezerro}</strong>${formatTrendBadge(cfg.trendBezerro)}` : "",
     cfg.quoteLeite ? `Leite (MG): <strong>${cfg.quoteLeite}</strong>${formatTrendBadge(cfg.trendLeite)}` : "",
-    cfg.quotePorco ? `Porco (MG): <strong>${cfg.quotePorco}</strong>${formatTrendBadge(cfg.trendPorco)}` : "",
-    cfg.quoteFrangoVivo ? `Frango Vivo (MG): <strong>${cfg.quoteFrangoVivo}</strong>${formatTrendBadge(cfg.trendFrangoVivo)}` : "",
-    cfg.quoteFrangoCong ? `Frango Cong.: <strong>${cfg.quoteFrangoCong}</strong>${formatTrendBadge(cfg.trendFrangoCong)}` : "",
-    cfg.quoteGalinha ? `Galinha (MG): <strong>${cfg.quoteGalinha}</strong>${formatTrendBadge(cfg.trendGalinha)}` : "",
-    cfg.quoteExtra ? `<strong>${cfg.quoteExtra}</strong>${formatTrendBadge(cfg.trendExtra)}` : ""
+    cfg.quoteDolar ? `Dólar: <strong>${cfg.quoteDolar}</strong>${formatTrendBadge(cfg.trendDolar)}` : ""
   ].filter(Boolean);
 
   document.getElementById("quotesTickerList").innerHTML = quotes
@@ -210,18 +195,10 @@ function populateAdminFields(cfg) {
 
   document.getElementById("admQuoteBoi").value = cfg.quoteBoi ?? DEFAULT_PORTAL_CONFIG.quoteBoi;
   document.getElementById("admTrendBoi").value = cfg.trendBoi ?? DEFAULT_PORTAL_CONFIG.trendBoi;
-  document.getElementById("admQuoteBezerro").value = cfg.quoteBezerro ?? DEFAULT_PORTAL_CONFIG.quoteBezerro;
-  document.getElementById("admTrendBezerro").value = cfg.trendBezerro ?? DEFAULT_PORTAL_CONFIG.trendBezerro;
   document.getElementById("admQuoteLeite").value = cfg.quoteLeite ?? DEFAULT_PORTAL_CONFIG.quoteLeite;
   document.getElementById("admTrendLeite").value = cfg.trendLeite ?? DEFAULT_PORTAL_CONFIG.trendLeite;
-  document.getElementById("admQuotePorco").value = cfg.quotePorco ?? DEFAULT_PORTAL_CONFIG.quotePorco;
-  document.getElementById("admTrendPorco").value = cfg.trendPorco ?? DEFAULT_PORTAL_CONFIG.trendPorco;
-  document.getElementById("admQuoteFrangoVivo").value = cfg.quoteFrangoVivo ?? DEFAULT_PORTAL_CONFIG.quoteFrangoVivo;
-  document.getElementById("admTrendFrangoVivo").value = cfg.trendFrangoVivo ?? DEFAULT_PORTAL_CONFIG.trendFrangoVivo;
-  document.getElementById("admQuoteFrangoCong").value = cfg.quoteFrangoCong ?? DEFAULT_PORTAL_CONFIG.quoteFrangoCong;
-  document.getElementById("admTrendFrangoCong").value = cfg.trendFrangoCong ?? DEFAULT_PORTAL_CONFIG.trendFrangoCong;
-  document.getElementById("admQuoteGalinha").value = cfg.quoteGalinha ?? DEFAULT_PORTAL_CONFIG.quoteGalinha;
-  document.getElementById("admTrendGalinha").value = cfg.trendGalinha ?? DEFAULT_PORTAL_CONFIG.trendGalinha;
+  document.getElementById("admQuoteDolar").value = cfg.quoteDolar ?? DEFAULT_PORTAL_CONFIG.quoteDolar;
+  document.getElementById("admTrendDolar").value = cfg.trendDolar ?? DEFAULT_PORTAL_CONFIG.trendDolar;
 
   document.getElementById("admDistrictsList").value = (cfg.districts || DEFAULT_PORTAL_CONFIG.districts).join(", ");
   setAdminDirty(false);
@@ -230,25 +207,26 @@ function populateAdminFields(cfg) {
 // Preenche imediatamente na abertura da página
 applyPortalConfig(portalConfig);
 
-// ================= SINCRONIZAÇÃO AUTOMÁTICA EM TEMPO REAL =================
+// ================= SINCRONIZAÇÃO AUTOMÁTICA (DÓLAR + BOI / LEITE) =================
 async function fetchLiveAgroQuotes() {
   try {
+    const liveUpdates = {};
+
+    // 1. Dólar comercial em tempo real (AwesomeAPI)
     const resDolar = await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");
     const dataDolar = await resDolar.json();
     const usd = dataDolar?.USDBRL;
-
-    const rssUrl = encodeURIComponent("https://www.noticiasagricolas.com.br/rss/cotacoes.xml");
-    const resAgro = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
-    const dataAgro = await resAgro.json();
-
-    const liveUpdates = {};
-
     if (usd && usd.bid) {
       const pct = parseFloat(usd.pctChange || "0");
       const sign = pct >= 0 ? "+" : "";
-      liveUpdates.quoteExtra = `Dólar Agro: R$ ${parseFloat(usd.bid).toFixed(2).replace(".", ",")}`;
-      liveUpdates.trendExtra = `${sign}${pct.toFixed(2).replace(".", ",")}%`;
+      liveUpdates.quoteDolar = `R$ ${parseFloat(usd.bid).toFixed(2).replace(".", ",")}`;
+      liveUpdates.trendDolar = `${sign}${pct.toFixed(2).replace(".", ",")}%`;
     }
+
+    // 2. Fechamento diário Boi Gordo / Leite
+    const rssUrl = encodeURIComponent("https://www.noticiasagricolas.com.br/rss/cotacoes.xml");
+    const resAgro = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+    const dataAgro = await resAgro.json();
 
     if (dataAgro && Array.isArray(dataAgro.items)) {
       for (const item of dataAgro.items) {
@@ -261,16 +239,6 @@ async function fetchLiveAgroQuotes() {
         if (title.includes("boi gordo") && priceMatch && !liveUpdates.quoteBoi) {
           liveUpdates.quoteBoi = `R$ ${priceMatch[1]}/@`;
           if (pctMatch) liveUpdates.trendBoi = pctMatch[1];
-        }
-        if ((title.includes("suíno") || title.includes("suino")) && priceMatch && !liveUpdates.quotePorco) {
-          const valKg = parseFloat(priceMatch[1].replace(".", "").replace(",", "."));
-          const arrobaEq = !isNaN(valKg) ? ` (R$ ${(valKg * 15).toFixed(0)}/@)` : "";
-          liveUpdates.quotePorco = `R$ ${priceMatch[1]}/kg${arrobaEq}`;
-          if (pctMatch) liveUpdates.trendPorco = pctMatch[1];
-        }
-        if (title.includes("frango") && priceMatch && !liveUpdates.quoteFrangoVivo) {
-          liveUpdates.quoteFrangoVivo = `R$ ${priceMatch[1]}/kg`;
-          if (pctMatch) liveUpdates.trendFrangoVivo = pctMatch[1];
         }
         if (title.includes("leite") && priceMatch && !liveUpdates.quoteLeite) {
           liveUpdates.quoteLeite = `R$ ${priceMatch[1]}/L`;
@@ -322,18 +290,10 @@ async function saveAdminConfig() {
     vipPriceText: document.getElementById("admVipPriceText").value.trim() || DEFAULT_PORTAL_CONFIG.vipPriceText,
     quoteBoi: document.getElementById("admQuoteBoi").value.trim(),
     trendBoi: document.getElementById("admTrendBoi").value.trim(),
-    quoteBezerro: document.getElementById("admQuoteBezerro").value.trim(),
-    trendBezerro: document.getElementById("admTrendBezerro").value.trim(),
     quoteLeite: document.getElementById("admQuoteLeite").value.trim(),
     trendLeite: document.getElementById("admTrendLeite").value.trim(),
-    quotePorco: document.getElementById("admQuotePorco").value.trim(),
-    trendPorco: document.getElementById("admTrendPorco").value.trim(),
-    quoteFrangoVivo: document.getElementById("admQuoteFrangoVivo").value.trim(),
-    trendFrangoVivo: document.getElementById("admTrendFrangoVivo").value.trim(),
-    quoteFrangoCong: document.getElementById("admQuoteFrangoCong").value.trim(),
-    trendFrangoCong: document.getElementById("admTrendFrangoCong").value.trim(),
-    quoteGalinha: document.getElementById("admQuoteGalinha").value.trim(),
-    trendGalinha: document.getElementById("admTrendGalinha").value.trim(),
+    quoteDolar: document.getElementById("admQuoteDolar").value.trim(),
+    trendDolar: document.getElementById("admTrendDolar").value.trim(),
     districts: rawDistricts.length > 0 ? rawDistricts : DEFAULT_PORTAL_CONFIG.districts,
     updatedAt: Date.now()
   };
