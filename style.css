@@ -67,7 +67,7 @@ h1, h2, h3, h4, .brand-title, .ad-price {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 36px;
+  height: 38px;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -103,12 +103,41 @@ h1, h2, h3, h4, .brand-title, .ad-price {
 .market-item {
   color: #cbd8d0;
   font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 .market-item strong {
   color: #ffffff;
   font-weight: 600;
-  margin-left: 3px;
+  margin-left: 4px;
+}
+
+.quote-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: 5px;
+  letter-spacing: -0.01em;
+}
+
+.quote-trend.up {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.15);
+}
+
+.quote-trend.down {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.15);
+}
+
+.quote-trend.flat {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* ================= NAVBAR ================= */
@@ -201,6 +230,7 @@ h1, h2, h3, h4, .brand-title, .ad-price {
 }
 
 .btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
 .btn-lg { padding: 12px 20px; font-size: 0.92rem; border-radius: 12px; }
 .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
@@ -353,7 +383,7 @@ h1, h2, h3, h4, .brand-title, .ad-price {
   border-color: var(--forest-900);
 }
 
-/* ================= DOCK DE FILTROS (3 COLUNAS LIMPAS) ================= */
+/* ================= DOCK DE FILTROS ================= */
 .search-dock {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
